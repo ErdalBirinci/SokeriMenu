@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { AnalysisResult, Range } from '../types';
+import type { Range } from '../types';
 import { useApp } from '../context/AppContext';
 import { analyseDish } from '../engines/analysisEngine';
+import { scaleRangeToWeight } from '../engines/nutritionEngine';
 import { Modal } from '../components/common/Modal';
 import { ConfidenceBadge } from '../components/common/ConfidenceBadge';
 import { Button } from '../components/common/Button';
 
 type SortKey = 'none' | 'carb' | 'protein' | 'energy' | 'fiber';
+type Basis = 'serving' | '100g';
 
 const SORTS: Array<{ key: SortKey; label: 'compare.sortNone' | 'compare.sortCarb' | 'compare.sortProtein' | 'compare.sortEnergy' | 'compare.sortFiber' }> = [
   { key: 'none', label: 'compare.sortNone' },
@@ -23,38 +25,44 @@ function cell(range: Range, unit: string): string {
   return `${range.low}–${range.high} ${unit}`;
 }
 
-function metric(result: AnalysisResult, key: SortKey): number {
-  const range =
-    key === 'carb'
-      ? result.perServingRanges.carbohydrate
-      : key === 'protein'
-        ? result.perServingRanges.protein
-        : key === 'energy'
-          ? result.perServingRanges.energy
-          : result.perServingRanges.fiber;
-  return range.low ?? range.high ?? Number.POSITIVE_INFINITY;
-}
-
 export function MealComparison() {
   const { t, settings, comparisonDishes, addToComparison, removeFromComparison, clearComparison, savedDishes, currentDish, notify } =
     useApp();
   const [sort, setSort] = useState<SortKey>('none');
+  const [basis, setBasis] = useState<Basis>('serving');
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const rows = useMemo(() => {
-    const items = comparisonDishes.map((dish) => ({
-      dish,
-      result: analyseDish(dish, { carbDisplay: settings.carbDisplay }),
-    }));
+    const items = comparisonDishes.map((dish) => {
+      const result = analyseDish(dish, { carbDisplay: settings.carbDisplay });
+      const gramsPerServing =
+        dish.portionGrams === null ? null : dish.portionGrams / Math.max(1, dish.servings);
+      const pick = (range: Range): Range => {
+        if (basis === 'serving') return range;
+        return gramsPerServing === null ? { low: null, high: null } : scaleRangeToWeight(range, gramsPerServing);
+      };
+      return {
+        dish,
+        result,
+        view: {
+          carb: pick(result.perServingRanges.carbohydrate),
+          protein: pick(result.perServingRanges.protein),
+          fat: pick(result.perServingRanges.fat),
+          fiber: pick(result.perServingRanges.fiber),
+          energy: pick(result.perServingRanges.energy),
+        },
+      };
+    });
     if (sort === 'none') return items;
+    const key = sort;
     const copy = [...items];
     copy.sort((a, b) => {
-      const av = metric(a.result, sort);
-      const bv = metric(b.result, sort);
-      return sort === 'protein' || sort === 'fiber' ? bv - av : av - bv;
+      const av = a.view[key].low ?? a.view[key].high ?? Number.POSITIVE_INFINITY;
+      const bv = b.view[key].low ?? b.view[key].high ?? Number.POSITIVE_INFINITY;
+      return key === 'protein' || key === 'fiber' ? bv - av : av - bv;
     });
     return copy;
-  }, [comparisonDishes, settings.carbDisplay, sort]);
+  }, [comparisonDishes, settings.carbDisplay, sort, basis]);
 
   const available = savedDishes.filter(
     (entry) => !comparisonDishes.some((dish) => dish.id === entry.dish.id),
@@ -69,15 +77,24 @@ export function MealComparison() {
       </header>
 
       <div className="compare-toolbar">
-        <div className="field">
-          <label htmlFor="compare-sort">{t('compare.filter')}</label>
-          <select id="compare-sort" value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
-            {SORTS.map((item) => (
-              <option key={item.key} value={item.key}>
-                {t(item.label)}
-              </option>
-            ))}
-          </select>
+        <div className="compare-fields">
+          <div className="field">
+            <label htmlFor="compare-basis">{t('compare.basis')}</label>
+            <select id="compare-basis" value={basis} onChange={(event) => setBasis(event.target.value as Basis)}>
+              <option value="serving">{t('compare.basisServing')}</option>
+              <option value="100g">{t('compare.basis100g')}</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="compare-sort">{t('compare.filter')}</label>
+            <select id="compare-sort" value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+              {SORTS.map((item) => (
+                <option key={item.key} value={item.key}>
+                  {t(item.label)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         <div className="compare-toolbar-actions">
           <Button
@@ -137,32 +154,32 @@ export function MealComparison() {
               <tbody>
                 <tr>
                   <th scope="row">{t('compare.carb')}</th>
-                  {rows.map(({ dish, result }) => (
-                    <td key={dish.id}>{cell(result.perServingRanges.carbohydrate, 'g')}</td>
+                  {rows.map(({ dish, view }) => (
+                    <td key={dish.id}>{cell(view.carb, 'g')}</td>
                   ))}
                 </tr>
                 <tr>
                   <th scope="row">{t('results.protein')}</th>
-                  {rows.map(({ dish, result }) => (
-                    <td key={dish.id}>{cell(result.perServingRanges.protein, 'g')}</td>
+                  {rows.map(({ dish, view }) => (
+                    <td key={dish.id}>{cell(view.protein, 'g')}</td>
                   ))}
                 </tr>
                 <tr>
                   <th scope="row">{t('results.fat')}</th>
-                  {rows.map(({ dish, result }) => (
-                    <td key={dish.id}>{cell(result.perServingRanges.fat, 'g')}</td>
+                  {rows.map(({ dish, view }) => (
+                    <td key={dish.id}>{cell(view.fat, 'g')}</td>
                   ))}
                 </tr>
                 <tr>
                   <th scope="row">{t('results.fiber')}</th>
-                  {rows.map(({ dish, result }) => (
-                    <td key={dish.id}>{cell(result.perServingRanges.fiber, 'g')}</td>
+                  {rows.map(({ dish, view }) => (
+                    <td key={dish.id}>{cell(view.fiber, 'g')}</td>
                   ))}
                 </tr>
                 <tr>
                   <th scope="row">{t('results.energy')}</th>
-                  {rows.map(({ dish, result }) => (
-                    <td key={dish.id}>{cell(result.perServingRanges.energy, 'kcal')}</td>
+                  {rows.map(({ dish, view }) => (
+                    <td key={dish.id}>{cell(view.energy, 'kcal')}</td>
                   ))}
                 </tr>
                 <tr>
@@ -194,7 +211,7 @@ export function MealComparison() {
               </tbody>
             </table>
           </div>
-          <p className="compare-note">{t('compare.note')}</p>
+          <p className="compare-note">{basis === '100g' ? t('compare.basisNote') : t('compare.note')}</p>
         </section>
       )}
 

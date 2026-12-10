@@ -17,7 +17,7 @@ import type {
   Settings,
 } from '../types';
 import { analyseDish } from '../engines/analysisEngine';
-import { createTranslator, LOCALES } from '../i18n';
+import { createTranslator } from '../i18n';
 import type { Translate } from '../i18n';
 import { DEFAULT_PREFERENCES, loadPreferences, savePreferences } from '../services/storage/preferences';
 import {
@@ -30,6 +30,8 @@ import {
   saveDish,
 } from '../services/storage/repository';
 import { isPersistentStorageAvailable } from '../services/storage/db';
+import { resetBackupReminder } from '../services/storage/backupReminder';
+import { clearCustomFoods } from '../services/food/customFoods';
 import { createId, nowIso } from '../utils/id';
 
 type ToastKind = 'info' | 'success' | 'error';
@@ -43,7 +45,6 @@ interface Toast {
 interface AppContextValue {
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
-  language: Settings['language'];
   locale: string;
   t: Translate;
   savedDishes: SavedDish[];
@@ -95,8 +96,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const timers = useRef<number[]>([]);
 
   const { settings } = preferences;
-  const t = useMemo(() => createTranslator(settings.language), [settings.language]);
-  const locale = LOCALES[settings.language];
+  const t = useMemo(() => createTranslator(), []);
+  const locale = 'en-GB';
 
   const analysis = useMemo(
     () => (currentDish ? analyseDish(currentDish, { carbDisplay: settings.carbDisplay }) : null),
@@ -125,10 +126,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     savePreferences(preferences);
   }, [preferences]);
-
-  useEffect(() => {
-    document.documentElement.lang = settings.language;
-  }, [settings.language]);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setPreferences((current) => ({ ...current, settings: { ...current.settings, ...patch } }));
@@ -228,6 +225,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const deleteEverything = useCallback(async () => {
     await deleteAllData();
+    clearCustomFoods();
+    resetBackupReminder();
+    try {
+      localStorage.removeItem('sokerimenu.scan.v1');
+      localStorage.removeItem('sokerimenu.meal.v1');
+    } catch {
+      /* storage can be blocked */
+    }
     setPreferences(structuredClone(DEFAULT_PREFERENCES));
     setCurrentDishState(null);
     setApiKeyState('');
@@ -275,7 +280,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value: AppContextValue = {
     settings,
     updateSettings,
-    language: settings.language,
     locale,
     t,
     savedDishes,

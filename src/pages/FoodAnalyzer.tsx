@@ -13,7 +13,7 @@ import { createDemoDishes } from '../data/demo';
 import { providerLabel } from '../utils/aiLabels';
 
 export function FoodAnalyzer() {
-  const { t, language, settings, apiKey, setCurrentDish, recordHistory, notify } = useApp();
+  const { t, settings, apiKey, setCurrentDish, recordHistory, notify } = useApp();
   const navigate = useNavigate();
   const [blob, setBlob] = useState<Blob | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -77,7 +77,7 @@ export function FoodAnalyzer() {
     setError('');
     try {
       const dataUrl = await downscaleForAi(blob, 1400);
-      const payload = await analyseFoodPhoto(config, dataUrl, note, language);
+      const payload = await analyseFoodPhoto(config, dataUrl, note);
       const dish = buildDishFromAiPayload(payload);
       setCurrentDish(dish);
       await recordHistory(dish);

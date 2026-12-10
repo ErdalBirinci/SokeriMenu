@@ -26,12 +26,7 @@ test('assistant answers locally without a provider', async ({ page }) => {
   expect(requests).toEqual([]);
 });
 
-test('language switch and full data deletion work', async ({ page }) => {
-  await page.goto('/#/settings');
-  await page.locator('.lang-select select').selectOption('fi');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
-  await page.locator('.lang-select select').selectOption('en');
-
+test('full data deletion works', async ({ page }) => {
   await page.goto('/#/library');
   await expect(page.getByText('Your library is empty. Save an analysis to keep it.')).toBeVisible();
 

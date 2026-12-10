@@ -55,6 +55,15 @@ if (await demoButton.count()) {
 
   await page.goto(`${base}/#/library`, { waitUntil: 'networkidle' });
   await shot(page, 'library.png');
+
+  await page.goto(`${base}/#/meal`, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Add dishes' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Add a dish' });
+  for (const name of ['Homemade burger', 'Chicken pasta']) {
+    await dialog.locator('.mini-item', { hasText: name }).getByRole('button', { name: 'Add' }).click();
+  }
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await shot(page, 'meal.png', true);
 }
 
 await page.goto(`${base}/#/scan`, { waitUntil: 'networkidle' });

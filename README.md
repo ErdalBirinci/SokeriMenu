@@ -18,21 +18,37 @@ A menu rarely states portion weights, sauces or added sugar. SokeriMenu makes th
 - **Food photo analyser** — optional external AI separates visible components and returns ranges. Every component can be corrected. Photos are never sent without confirmation.
 - **Manual entry** — search a local reference table, enter grams, servings and custom values. All arithmetic is deterministic and local.
 - **Portion adjuster** — half, standard, double, grams or a custom factor. Values recalculate immediately, with a note that proportional scaling is an assumption.
-- **Comparison** — up to four dishes side by side, with neutral sorting by carbohydrate, protein, energy or fibre. Nothing is ranked as medically safer.
-- **Food library** — saved dishes, restaurant names, notes, tags, favourites and corrections. JSON and CSV export, JSON import, per-record and full deletion.
+- **Comparison** — up to four dishes side by side, per serving or per 100 g, with neutral sorting by carbohydrate, protein, energy or fibre. Nothing is ranked as medically safer.
+- **Meal view** — combine up to eight dishes into one carbohydrate range and one confidence. Missing values are never counted as zero, and every dish stays visible.
+- **Food library** — saved dishes, restaurant names, notes, tags, favourites, reuse and corrections. JSON and CSV export, JSON import, per-record and full deletion.
+- **Custom foods** — add your own per-100 g values with a source name, URL and date. They appear in the ingredient search.
+- **Printable summary** — print an analysis or a meal with its ranges, confidence and assumptions.
 - **Ingredient intelligence** — reference values plus common restaurant uses, hidden carbohydrate notes and explicit allergen labels.
 - **Local assistant** — answers about the current dish from local rules. External AI answers are optional, text-only and require a fresh consent for every request.
 - **Privacy controls** — no account, no server, no analytics, no trackers. API keys live in memory only.
-- **Three languages** — English, Finnish and Turkish. Metric units by default; imperial display optional.
-- **PWA and offline** — installable, with an offline shell and local records available offline.
+- **English interface** — clear, plain English throughout. Metric units by default; imperial display optional.
+- **PWA and offline** — installable, with an offline shell, local text recognition files and a notice when a new version is ready. Local records stay available offline.
+- **Data safety** — a local backup reminder after a few days without an export.
 
 ![Analysis view](docs/screenshots/analysis.png)
 
 ## Screenshots
 
-| Menu scanner | Comparison | Mobile |
-| --- | --- | --- |
-| ![Scanner](docs/screenshots/scanner.png) | ![Comparison](docs/screenshots/comparison.png) | ![Mobile](docs/screenshots/mobile-dashboard.png) |
+| Menu scanner | Comparison | Meal total | Mobile |
+| --- | --- | --- | --- |
+| ![Scanner](docs/screenshots/scanner.png) | ![Comparison](docs/screenshots/comparison.png) | ![Meal total](docs/screenshots/meal.png) | ![Mobile](docs/screenshots/mobile-dashboard.png) |
+
+## Landing page
+
+A standalone product page is included at `public/landing.html` and is copied to `/landing.html` in the production build. Start a development or preview server, then open:
+
+```text
+http://127.0.0.1:5173/landing.html
+```
+
+On GitHub Pages it is available at `/SokeriMenu/landing.html`. The page links into the app with relative URLs and uses real app screenshots. Fraunces and Manrope are bundled locally in `public/landing/fonts/` under the SIL Open Font License; the licence texts are in `public/landing/fonts/LICENSES.txt`.
+
+![SokeriMenu landing page](docs/screenshots/landing.jpg)
 
 ## Requirements
 
@@ -161,7 +177,7 @@ The app never calculates or suggests insulin doses, ratios, correction doses, bo
 
 - Reference values are approximate averages for typical foods, not restaurant-specific analysis.
 - OCR accuracy depends on photo quality, lighting and menu layout. Every extracted dish can be edited.
-- Tesseract OCR downloads its worker, WebAssembly core and language data from jsDelivr the first time it runs. Without a connection, OCR is unavailable, but manual entry works.
+- Menu OCR needs the local text-recognition files. The app ships them and Settings can prepare them for offline use. Without them, OCR is unavailable, but manual entry works.
 - Photo analysis cannot reveal exact weight, hidden oils, sugar, recipe proportions or cooking methods. The UI says so next to the result.
 - External AI availability depends on the provider, your key, CORS and your connection.
 - Data is per browser profile. Export a JSON backup before clearing browser data or switching devices.
@@ -174,26 +190,30 @@ The app never calculates or suggests insulin doses, ratios, correction doses, bo
 src/
   components/     layout, common, upload, food, analysis, nutrition
   pages/          Dashboard, MenuScanner, FoodAnalyzer, ManualAnalyzer,
-                  AnalysisResults, MealComparison, Favorites, History,
-                  Settings, Assistant, Ingredients
+                  AnalysisResults, MealComparison, MealBuilder, Favorites,
+                  History, Settings, Assistant, Ingredients
   engines/        carbohydrateEngine, nutritionEngine, portionEngine,
-                  confidenceEngine, units, analysisEngine (+ unit tests)
-  services/       ai, ocr, pdf, image, menu, nutrition, storage, assistant
+                  confidenceEngine, units, analysisEngine, mealEngine
+                  (+ unit tests)
+  services/       ai, ocr, pdf, image, menu, nutrition, food, storage, assistant
   data/           ingredient reference table, demo data
-  i18n/           en, fi, tr dictionaries and translator
+  i18n/           English dictionary and translator
   styles/         design tokens and the full stylesheet
   types/          shared domain types
 e2e/              Playwright journeys
 docs/screenshots/ README images
+public/landing.html standalone product landing page
+public/landing/   landing styles, scripts, fonts and screenshots
+public/ocr/       local tesseract worker, core and English language file
 ```
 
 Calculation code is independent of React and of any AI provider. AI identifies and suggests; the engine calculates.
 
 ## Testing
 
-- 44 unit tests cover nutrient maths, carbohydrate ranges, portion scaling, ingredient aggregation, confidence classification, unit conversions, menu parsing, AI response validation and carbohydrate conventions.
-- 9 Playwright tests cover manual entry, portion scaling, saving and reload, comparison, menu text parsing, OCR from a generated menu image, PDF text extraction, local assistant answers, language switching, JSON backup export/import, full data deletion and offline navigation.
-- The OCR test needs network access on its first run, because tesseract.js downloads its worker, core and language data from jsDelivr.
+- 56 unit tests cover nutrient maths, carbohydrate ranges, portion scaling, ingredient aggregation, confidence classification, unit conversions, menu parsing, AI response validation, carbohydrate conventions, meal totals, custom-food allergens and assistant safety.
+- 11 Playwright tests cover manual entry, portion scaling, saving and reload, comparison, the meal view, menu text parsing, OCR from a generated menu image, PDF text extraction, custom foods, local assistant answers, JSON backup export/import, full data deletion and offline navigation.
+- OCR uses the worker, core and English language file in `public/ocr`. The browser caches them after the first preparation or scan, and Settings can prepare them for offline use. No image or text leaves the device.
 
 Regenerate README screenshots from a running preview:
 

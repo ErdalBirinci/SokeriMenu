@@ -62,7 +62,7 @@ function loadScanDraft(): ScanDraft {
 }
 
 export function MenuScanner() {
-  const { t, language, settings, apiKey, setCurrentDish, recordHistory, notify } = useApp();
+  const { t, settings, apiKey, setCurrentDish, recordHistory, notify } = useApp();
   const navigate = useNavigate();
   const [draft] = useState(loadScanDraft);
   const [pages, setPages] = useState<MenuPage[]>([]);
@@ -140,7 +140,6 @@ export function MenuScanner() {
       const text = await recogniseText(
         pages.map((page) => page.blob),
         setProgress,
-        language,
       );
       if (!text.trim()) {
         setError(t('error.noText'));
@@ -196,7 +195,7 @@ export function MenuScanner() {
     setBusy('ai');
     setError('');
     try {
-      const items = await extractMenuWithAi(config, menuText, language);
+      const items = await extractMenuWithAi(config, menuText);
       const built = items.map((item) => buildDishFromAiMenuItem(item, restaurant || undefined));
       setDishes(built);
       notify(plural(t, 'scan.resultsHint', built.length), 'success');

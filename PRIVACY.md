@@ -8,7 +8,7 @@ SokeriMenu is designed so that your food records do not leave your device unless
 | --- | --- | --- |
 | Saved dishes, including restaurant, ingredients, estimates and your notes | IndexedDB (`sokerimenu`, stores `dishes` and `history`) | Food library and recent analyses |
 | Last 50 analyses | IndexedDB (`history`) | History page |
-| Language, units, carbohydrate display, provider and model names | LocalStorage (`sokerimenu.preferences.v1`) | Preferences |
+| Units, carbohydrate display, provider and model names | LocalStorage (`sokerimenu.preferences.v1`) | Preferences |
 | Current draft dish and comparison selection | LocalStorage (same key) | Preserve work if the tab closes |
 | API key | Memory only | External AI requests for this tab |
 
@@ -33,13 +33,13 @@ The app and its assets load from the same origin that hosts it (for example GitH
 
 ### 2. OCR engine (first use only)
 
-Local OCR uses tesseract.js. The first OCR run downloads:
+Local OCR uses tesseract.js with files served from the same origin as the app:
 
-- the Tesseract worker from `cdn.jsdelivr.net`,
-- the Tesseract WebAssembly core from `cdn.jsdelivr.net`,
-- language data (English, Finnish or Turkish) from `cdn.jsdelivr.net`.
+- the Tesseract worker,
+- the Tesseract WebAssembly core,
+- the English text-recognition data.
 
-These requests contain no menu text and no user image. OCR itself runs on your device. The browser caches the files. If these downloads are blocked, OCR is unavailable but manual entry, calculations, the library and the assistant continue to work.
+These files contain no menu text and no user image. OCR itself runs on your device. The browser caches the files, and Settings can prepare them for offline use. If they cannot load, OCR is unavailable but manual entry, calculations, the library and the assistant continue to work.
 
 ### 3. PDF handling
 

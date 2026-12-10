@@ -12,7 +12,8 @@ type IngredientCategory =
   | 'sauce'
   | 'sweetener'
   | 'snack'
-  | 'beverage';
+  | 'beverage'
+  | 'custom';
 
 export interface IngredientReference {
   id: string;
@@ -28,6 +29,11 @@ export interface IngredientReference {
   hiddenCarbNotes?: string;
   /** A commonly recognised allergen, for educational labels only. */
   commonAllergen?: string;
+  /** Set when the user added this food. */
+  custom?: boolean;
+  sourceName?: string;
+  sourceUrl?: string;
+  retrievedAt?: string;
 }
 
 function p(
@@ -46,7 +52,7 @@ export const INGREDIENT_REFERENCE: IngredientReference[] = [
   {
     id: 'white-bread',
     name: 'White bread',
-    aliases: ['bread', 'toast', 'white bun', 'sandwich bread', 'leipä', 'ekmek'],
+    aliases: ['bread', 'toast', 'white bun', 'sandwich bread'],
     category: 'bread',
     per100g: p(49, 2.7, 8.5, 3.2, 265),
     typicalPortionGrams: 30,
@@ -57,7 +63,7 @@ export const INGREDIENT_REFERENCE: IngredientReference[] = [
   {
     id: 'wholemeal-bread',
     name: 'Wholemeal bread',
-    aliases: ['whole grain bread', 'whole wheat bread', 'dark bread', 'ruisleipä'],
+    aliases: ['whole grain bread', 'whole wheat bread', 'dark bread'],
     category: 'bread',
     per100g: p(41, 7, 12, 3.5, 247),
     typicalPortionGrams: 35,
@@ -141,7 +147,7 @@ export const INGREDIENT_REFERENCE: IngredientReference[] = [
   {
     id: 'mashed-potato',
     name: 'Mashed potato',
-    aliases: ['mash', 'potato purée', 'perunasose'],
+    aliases: ['mash', 'potato purée'],
     category: 'starch',
     per100g: p(15, 1.4, 2, 4.5, 108),
     typicalPortionGrams: 150,
@@ -446,7 +452,7 @@ export const INGREDIENT_REFERENCE: IngredientReference[] = [
   {
     id: 'olive-oil',
     name: 'Olive oil',
-    aliases: ['oil', 'olive oil', 'vegetable oil', 'öljy'],
+    aliases: ['oil', 'olive oil', 'vegetable oil'],
     category: 'fat',
     per100g: p(0, 0, 0, 100, 884),
     typicalPortionGrams: 10,
@@ -555,7 +561,7 @@ export const INGREDIENT_REFERENCE: IngredientReference[] = [
   {
     id: 'ice-cream',
     name: 'Ice cream',
-    aliases: ['ice cream', 'gelato', 'jäätelö'],
+    aliases: ['ice cream', 'gelato'],
     category: 'dairy',
     per100g: p(24, 0.7, 3.5, 11, 207),
     typicalPortionGrams: 100,
@@ -949,7 +955,7 @@ export const INGREDIENT_REFERENCE: IngredientReference[] = [
   {
     id: 'sour-cream',
     name: 'Sour cream',
-    aliases: ['sour cream', 'crème fraîche', 'hapankerma'],
+    aliases: ['sour cream', 'crème fraîche'],
     category: 'dairy',
     per100g: p(3.4, 0, 2.1, 20, 198),
     typicalPortionGrams: 30,

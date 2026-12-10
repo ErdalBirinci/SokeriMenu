@@ -359,14 +359,6 @@ textarea {
   flex-shrink: 0;
 }
 
-.lang-select select {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 8px;
-  padding: 7px 8px;
-  font-size: 0.82rem;
-}
-
 .icon-btn {
   width: 38px;
   height: 38px;
@@ -425,6 +417,10 @@ textarea {
 }
 
 .offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   background: var(--green-deep);
   color: #f3f1e7;
   text-align: center;
@@ -435,6 +431,18 @@ textarea {
 .offline-banner-warn {
   background: var(--amber-100);
   color: #63430f;
+}
+
+.offline-banner-info {
+  background: var(--green-50);
+  color: var(--green-700);
+}
+
+.banner-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* ---------- Footer ---------- */
@@ -595,6 +603,49 @@ textarea {
   border-color: var(--green);
   color: var(--green-700);
   background: var(--green-50);
+}
+
+.portion-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.custom-food-list {
+  margin-top: 14px;
+}
+
+.custom-food-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.custom-food-row:last-child {
+  border-bottom: 0;
+}
+
+.custom-food-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ingredient-source {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--ink-3);
+}
+
+.portion-chips .hint {
+  margin: 0;
 }
 
 .link-btn {
@@ -2058,6 +2109,12 @@ textarea {
   min-width: 220px;
 }
 
+.compare-fields {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .compare-toolbar-actions {
   display: flex;
   gap: 8px;
@@ -2124,6 +2181,146 @@ textarea {
   color: var(--ink-3);
   border-left: 3px solid var(--line-strong);
   padding-left: 12px;
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+  .site-header,
+  .site-footer,
+  .toast-region,
+  .skip-link,
+  .analysis-actions,
+  .result-actions,
+  .meal-toolbar,
+  .portion-panel,
+  .offline-banner,
+  .modal,
+  .menu-toggle {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .app-shell,
+  .main-content,
+  .container {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .panel,
+  .carb-card,
+  .saved-card {
+    box-shadow: none;
+    border-color: #bbb;
+    break-inside: avoid;
+  }
+
+  .carb-card {
+    background: #fff !important;
+    color: #000;
+  }
+
+  .carb-card .eyebrow,
+  .carb-card .carb-foot,
+  .carb-card .carb-note,
+  .carb-card .confidence {
+    color: #222 !important;
+    background: transparent !important;
+  }
+
+  .carb-value,
+  .carb-dash,
+  .carb-unit {
+    color: #000;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+}
+
+/* ---------- Meal ---------- */
+
+.meal-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.meal-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meal-total {
+  width: 100%;
+}
+
+.meal-list {
+  display: grid;
+}
+
+.meal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.meal-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.meal-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.meal-row-main h3 {
+  font-size: 1rem;
+}
+
+.meal-row-side {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.meal-row-side .muted {
+  font-size: 0.72rem;
+}
+
+.meal-picker-search {
+  margin-bottom: 12px;
+}
+
+@media (max-width: 560px) {
+  .meal-row {
+    flex-wrap: wrap;
+  }
+
+  .meal-row-side {
+    text-align: left;
+  }
 }
 
 /* ---------- Assistant ---------- */
@@ -2390,10 +2587,6 @@ textarea {
 
   .brand-text span {
     display: none;
-  }
-
-  .lang-select select {
-    max-width: 86px;
   }
 
   .header-tools .icon-btn {

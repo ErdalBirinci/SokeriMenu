@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
-import type { AiProviderConfig, Language, Settings as SettingsType } from '../types';
+import type { AiProviderConfig, Settings as SettingsType } from '../types';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/common/Button';
-import { LANGUAGE_NAMES } from '../i18n';
 import {
   buildExportBundle,
   downloadFile,
@@ -11,6 +10,8 @@ import {
 } from '../services/storage/repository';
 import { testProvider } from '../services/ai';
 import { AiError } from '../services/ai/types';
+import { isOcrPrepared, prepareOcr } from '../services/ocr/ocrService';
+import { markBackupExported } from '../services/storage/backupReminder';
 
 export function Settings() {
   const {
@@ -30,6 +31,9 @@ export function Settings() {
   const [keyInput, setKeyInput] = useState('');
   const [testState, setTestState] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
   const [testMessage, setTestMessage] = useState('');
+  const [ocrState, setOcrState] = useState<'idle' | 'preparing' | 'ready'>(() =>
+    isOcrPrepared() ? 'ready' : 'idle',
+  );
   const fileRef = useRef<HTMLInputElement>(null);
 
   const patchAi = (patch: Partial<AiProviderConfig>) => {
@@ -42,6 +46,19 @@ export function Settings() {
       'sokerimenu-backup.json',
       'application/json',
     );
+    markBackupExported();
+  };
+
+  const prepareTextRecognition = async () => {
+    setOcrState('preparing');
+    try {
+      await prepareOcr();
+      setOcrState('ready');
+      notify(t('ocr.ready'), 'success');
+    } catch {
+      setOcrState('idle');
+      notify(t('ocr.failed'), 'error');
+    }
   };
 
   const runTest = async () => {
@@ -89,21 +106,8 @@ export function Settings() {
       </header>
 
       <section className="panel">
-        <h2>{t('settings.language')}</h2>
+        <h2>{t('settings.display')}</h2>
         <div className="field-grid">
-          <label className="field">
-            <span>{t('settings.language')}</span>
-            <select
-              value={settings.language}
-              onChange={(event) => updateSettings({ language: event.target.value as Language })}
-            >
-              {(Object.keys(LANGUAGE_NAMES) as Language[]).map((code) => (
-                <option key={code} value={code}>
-                  {LANGUAGE_NAMES[code]}
-                </option>
-              ))}
-            </select>
-          </label>
           <label className="field">
             <span>{t('settings.units')}</span>
             <select
@@ -218,6 +222,15 @@ export function Settings() {
           </p>
         ) : null}
         <p className="fine-print">{t('settings.aiDisclosure')}</p>
+      </section>
+
+      <section className="panel">
+        <h2>{t('ocr.title')}</h2>
+        <p className="muted">{t('ocr.text')}</p>
+        <p className="hint">{ocrState === 'ready' ? t('ocr.notNeeded') : t('ocr.notReady')}</p>
+        <Button variant="secondary" onClick={() => void prepareTextRecognition()} disabled={ocrState === 'preparing'}>
+          {ocrState === 'preparing' ? t('ocr.preparing') : t('ocr.prepare')}
+        </Button>
       </section>
 
       <section className="panel">

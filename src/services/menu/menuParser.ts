@@ -47,18 +47,6 @@ const SECTION_WORDS = [
   'vegetarian',
   'vegan',
   'gluten free',
-  'alkuruoat',
-  'pääruoat',
-  'jälkiruoat',
-  'juomat',
-  'salaatit',
-  'keitot',
-  'başlangıçlar',
-  'ana yemekler',
-  'tatlılar',
-  'içecekler',
-  'salatalar',
-  'çorbalar',
 ];
 
 const PRICE_PATTERN = /(?:€|\$|£)\s*(\d{1,4}(?:[.,]\d{1,2})?)|(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|\$|£|eur|euros?|dollars?|£)|\s(\d{1,3}[.,]\d{2})\s*$/i;
@@ -90,7 +78,7 @@ const ALLERGEN_WORDS = [
 function isSectionHeader(line: string): boolean {
   if (line.length > 48) return false;
   const lower = line.toLocaleLowerCase();
-  const lettersOnly = line.replace(/[^A-Za-zÀ-ÿÄÖÅŞİığüçö]/g, '');
+  const lettersOnly = line.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
   if (lettersOnly.length < 3) return false;
   const upper = lettersOnly === lettersOnly.toLocaleUpperCase();
   const known = SECTION_WORDS.some((word) => lower === word || lower.startsWith(`${word}:`));
@@ -156,7 +144,7 @@ export function parseMenuText(raw: string): ParsedMenu {
 
     // A short line without a price can still be a dish name in menus that list prices separately.
     if (!lastItem && line.length >= 3 && line.length <= 60 && items.length < 200) {
-      const looksLikeName = /^[A-ZÀ-ÞÄÖÅŞİ]/.test(line) && !/[.;]$/.test(line);
+      const looksLikeName = /^[A-ZÀ-ÖØ-Þ]/.test(line) && !/[.;]$/.test(line);
       if (looksLikeName) {
         const item: ParsedMenuItem = {
           name: cleanName(line),
@@ -172,7 +160,7 @@ export function parseMenuText(raw: string): ParsedMenu {
     if (lastItem) {
       const wordCount = line.split(/\s+/).length;
       const looksLikeDescription =
-        /^[a-zà-ÿäöåşğıüç]/.test(line) || wordCount > 6 || /[.,;]$/.test(line) || line.length > 70;
+        /^[a-zà-öø-ÿ]/.test(line) || wordCount > 6 || /[.,;]$/.test(line) || line.length > 70;
       if (looksLikeDescription && line.length >= 8) {
         lastItem.description = `${lastItem.description} ${line}`.trim().slice(0, 600);
         continue;
@@ -196,7 +184,7 @@ export function parseMenuText(raw: string): ParsedMenu {
 /** Allergens that the text explicitly names. Nothing is inferred from ingredients. */
 export function explicitAllergens(text: string): string[] {
   const lower = text.toLocaleLowerCase();
-  const hasContainsPhrase = /contains?|allergens?|sisältää|içerir/i.test(lower);
+  const hasContainsPhrase = /contains?|allergens?/i.test(lower);
   const found: string[] = [];
   for (const allergen of ALLERGEN_WORDS) {
     if (lower.includes(allergen) && hasContainsPhrase) {

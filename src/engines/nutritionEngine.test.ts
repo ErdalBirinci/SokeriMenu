@@ -5,6 +5,7 @@ import {
   displayCarbohydrate,
   perServing,
   roundTo,
+  scaleRangeToWeight,
   scaleTotals,
   sumTotals,
   totalsForWeight,
@@ -95,5 +96,10 @@ describe('nutritionEngine', () => {
   it('rounds symmetrically', () => {
     expect(roundTo(12.35, 1)).toBe(12.4);
     expect(roundTo(12.34, 1)).toBe(12.3);
+  });
+
+  it('scales a serving range to 100 g', () => {
+    expect(scaleRangeToWeight({ low: 46, high: 54 }, 230)).toEqual({ low: 20, high: 24 });
+    expect(scaleRangeToWeight({ low: null, high: 54 }, 0)).toEqual({ low: null, high: null });
   });
 });

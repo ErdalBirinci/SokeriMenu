@@ -1,28 +1,37 @@
-import type { Language } from '../../types';
-
 export interface OcrProgress {
   status: string;
   progress: number;
 }
 
-const OCR_LANGUAGE: Record<Language, string> = { en: 'eng', fi: 'fin', tr: 'tur' };
+const READY_KEY = 'sokerimenu.ocr.ready.eng';
+
+function ocrAsset(file: string): string {
+  return new URL(`ocr/${file}`, document.baseURI).toString();
+}
+
+function ocrDirectory(): string {
+  return new URL('ocr/', document.baseURI).toString();
+}
 
 /**
  * Local OCR with tesseract.js.
  *
- * The engine and language data are downloaded once from the tesseract.js CDN
- * (jsDelivr) and cached by the browser. Images never leave the device.
- * See PRIVACY.md for the exact request list.
+ * The worker, core and English language file are served from this app.
+ * The browser caches them after the first use, so later scans work offline.
+ * Images never leave the device.
  */
 export async function recogniseText(
   images: Blob[],
   onProgress?: (progress: OcrProgress) => void,
-  language: Language = 'en',
 ): Promise<string> {
   const { createWorker } = await import('tesseract.js');
   if (images.length === 0) return '';
 
-  const worker = await createWorker(OCR_LANGUAGE[language], 1, {
+  const worker = await createWorker('eng', 1, {
+    workerPath: ocrAsset('worker.min.js'),
+    corePath: ocrDirectory(),
+    langPath: ocrDirectory(),
+    gzip: false,
     logger: (message: { status?: string; progress?: number }) => {
       onProgress?.({ status: message.status ?? 'working', progress: message.progress ?? 0 });
     },
@@ -40,5 +49,31 @@ export async function recogniseText(
     return pages.filter(Boolean).join('\n\n');
   } finally {
     await worker.terminate();
+  }
+}
+
+/** True when the English OCR files were prepared for offline use on this device. */
+export function isOcrPrepared(): boolean {
+  try {
+    return localStorage.getItem(READY_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Download and initialise the OCR files, then stop the worker. */
+export async function prepareOcr(): Promise<void> {
+  const { createWorker } = await import('tesseract.js');
+  const worker = await createWorker('eng', 1, {
+    workerPath: ocrAsset('worker.min.js'),
+    corePath: ocrDirectory(),
+    langPath: ocrDirectory(),
+    gzip: false,
+  });
+  await worker.terminate();
+  try {
+    localStorage.setItem(READY_KEY, new Date().toISOString());
+  } catch {
+    /* storage can be blocked; the files still stay in the browser cache */
   }
 }

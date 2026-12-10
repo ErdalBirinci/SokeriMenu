@@ -17,13 +17,17 @@ export function Modal({ open, title, onClose, children, footer, wide = false }: 
   useEffect(() => {
     const dialog = ref.current;
     if (!open || !dialog) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!dialog.open) dialog.showModal();
     const handleCancel = (event: Event) => {
       event.preventDefault();
       onClose();
     };
     dialog.addEventListener('cancel', handleCancel);
-    return () => dialog.removeEventListener('cancel', handleCancel);
+    return () => {
+      dialog.removeEventListener('cancel', handleCancel);
+      previous?.focus();
+    };
   }, [open, onClose]);
 
   // Unmount when closed so hidden form fields are not in the accessibility tree.

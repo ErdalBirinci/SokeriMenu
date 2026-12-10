@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SokeriMenu — Know the plate, not just the number</title>
+    <meta
+      name="description"
+      content="A local-first carbohydrate assistant for people with type 1 diabetes. Read menus, estimate honest ranges and compare dishes — with no account, no analytics and no cloud."
+    />
+    <meta name="theme-color" content="#07150e" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SokeriMenu — Know the plate, not just the number" />
+    <meta
+      property="og:description"
+      content="Honest carbohydrate ranges from menus, photos and recipes. Local-first, private by design."
+    />
+    <meta property="og:image" content="./landing/images/analysis.webp" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="preload" href="./landing/fonts/fraunces-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./landing/fonts/manrope-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./landing/images/analysis.webp" as="image" type="image/webp" />
+    <link rel="stylesheet" href="./landing/landing.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page-grain" aria-hidden="true"></div>
+    <div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+    <header class="site-head" id="top">
+      <div class="nav-shell">
+        <a class="brand" href="#top" aria-label="SokeriMenu home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <rect width="64" height="64" rx="17" fill="currentColor" opacity="0.14" />
+              <path
+                d="M32 10c7 7.8 11.9 14.2 11.9 20.6A11.9 11.9 0 0 1 32 42.5a11.9 11.9 0 0 1-11.9-11.9C20.1 24.2 25 17.8 32 10Z"
+                fill="currentColor"
+              />
+              <path d="M32 22v12M26.5 28.5h11" stroke="#07150e" stroke-width="3" stroke-linecap="round" />
+              <path d="M19 47.5h26" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+            </svg>
+          </span>
+          <span class="brand-text"><strong>SokeriMenu</strong><span>Sokeri Labs</span></span>
+        </a>
+
+        <nav class="primary-nav" id="primary-nav" aria-label="Main">
+          <a href="#product">Why it exists</a>
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#faq">FAQ</a>
+          <a class="nav-app-link" href="./#/">Open the app</a>
+        </nav>
+
+        <div class="head-actions">
+          <a class="btn btn-nav" href="./#/">
+            Open the app
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" /></svg>
+          </a>
+          <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+            <span class="nav-toggle-label">Menu</span>
+            <span class="nav-toggle-lines" aria-hidden="true"><i></i><i></i></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-atmosphere" aria-hidden="true">
+          <span class="orb orb-a"></span>
+          <span class="orb orb-b"></span>
+          <span class="orb orb-c"></span>
+          <span class="light-beam"></span>
+          <span class="floor-grid"></span>
+        </div>
+
+        <div class="wrap hero-inner">
+          <div class="hero-copy" data-reveal>
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> A local-first carbohydrate assistant</p>
+            <h1>Know the plate.<br /><em>Not just the number.</em></h1>
+            <p class="hero-lead">
+              Honest carbohydrate ranges from menus, photos and recipes. Every estimate shows its assumptions,
+              its confidence and what is still unknown.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="./#/">
+                Open SokeriMenu
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" /></svg>
+              </a>
+              <a class="btn btn-ghost-light" href="#how">
+                Explore the product
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9M3.5 8.5 8 13l4.5-4.5" /></svg>
+              </a>
+            </div>
+            <ul class="trust-row">
+              <li>No account</li>
+              <li>No analytics</li>
+              <li>Works offline</li>
+            </ul>
+          </div>
+
+          <div class="hero-stage" data-scene data-reveal>
+            <div class="stage-halo" aria-hidden="true"></div>
+            <div class="stage-orbit orbit-a" aria-hidden="true"></div>
+            <div class="stage-orbit orbit-b" aria-hidden="true"></div>
+
+            <div class="product-deck" data-layer data-depth="0.55">
+              <figure class="device device-left">
+                <div class="browser-bar">
+                  <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="browser-url">scan the menu</span>
+                </div>
+                <div class="device-screen">
+                  <img
+                    src="./landing/images/scanner.webp"
+                    width="1400"
+                    height="1021"
+                    alt="SokeriMenu menu scanner with extracted dishes ready for review"
+                  />
+                </div>
+                <span class="device-glare" aria-hidden="true"></span>
+              </figure>
+
+              <figure class="device device-main">
+                <div class="browser-bar">
+                  <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="browser-url">sokerimenu · analysis</span>
+                  <span class="browser-demo">DEMO</span>
+                </div>
+                <div class="device-screen">
+                  <img
+                    src="./landing/images/analysis.webp"
+                    width="1400"
+                    height="1021"
+                    alt="SokeriMenu analysis with a 56 to 79 gram carbohydrate range and medium confidence"
+                  />
+                </div>
+                <span class="device-glare" aria-hidden="true"></span>
+              </figure>
+
+              <figure class="device device-right">
+                <div class="browser-bar">
+                  <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="browser-url">meal total</span>
+                </div>
+                <div class="device-screen">
+                  <img
+                    src="./landing/images/meal.webp"
+                    width="1400"
+                    height="972"
+                    alt="SokeriMenu meal view with two dishes and a combined carbohydrate range"
+                  />
+                </div>
+                <span class="device-glare" aria-hidden="true"></span>
+              </figure>
+            </div>
+
+            <article class="float-card float-range" data-layer data-depth="1.5">
+              <span class="float-label">Meal total</span>
+              <p>91–123<small>g</small></p>
+              <span class="float-sub">2 dishes · one serving each</span>
+              <span class="float-confidence"><i aria-hidden="true"></i> Lowest confidence kept</span>
+            </article>
+
+            <article class="float-card float-privacy" data-layer data-depth="1.9">
+              <span class="float-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 3 7.7 7 9 4-1.3 7-4.6 7-9V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+              </span>
+              <div>
+                <strong>Local by design</strong>
+                <span>Menu OCR stays on this device.</span>
+              </div>
+            </article>
+
+            <div class="float-pill" data-layer data-depth="2.2">
+              <span aria-hidden="true"></span> No account needed
+            </div>
+
+            <div class="stage-shadow" aria-hidden="true"></div>
+          </div>
+
+          <div class="hero-foot" data-reveal>
+            <span class="hero-fig">FIG. 01 — REAL PRODUCT, DEMO DATA</span>
+            <span class="hero-scroll"><i aria-hidden="true"></i> Scroll to explore</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Read the menu <i>✳</i> Question the portion <i>✳</i> See the range <i>✳</i> Keep your data <i>✳</i></span>
+          <span>Read the menu <i>✳</i> Question the portion <i>✳</i> See the range <i>✳</i> Keep your data <i>✳</i></span>
+        </div>
+      </div>
+
+      <section class="section section-intro" id="product">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <p class="section-index">01 <span>Why it exists</span></p>
+            <div>
+              <h2 class="display">A menu tells you the story.<br /><em>Not the grams.</em></h2>
+            </div>
+            <p class="section-lead">
+              Restaurant food is handmade, portioned by eye and rarely weighed. A single carbohydrate number hides that
+              reality. SokeriMenu starts from the opposite place: show the range, name the assumptions, and keep
+              uncertainty visible.
+            </p>
+          </div>
+
+          <div class="principles" data-reveal>
+            <article>
+              <span class="principle-no">01</span>
+              <h3>Ranges, not false precision</h3>
+              <p>Every estimate carries a low and high value, a confidence level and the method behind it.</p>
+            </article>
+            <article>
+              <span class="principle-no">02</span>
+              <h3>The whole table</h3>
+              <p>Build one meal from several dishes. See the combined range while every dish stays visible.</p>
+            </article>
+            <article>
+              <span class="principle-no">03</span>
+              <h3>Quietly private</h3>
+              <p>No sign-up and no analytics. Your dishes live in your browser, not on a SokeriMenu server.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-features" id="features">
+        <div class="wrap">
+          <div class="section-head dark-head" data-reveal>
+            <p class="section-index light-index">02 <span>What's inside</span></p>
+            <div>
+              <h2 class="display">Small tools for a <em>real table.</em></h2>
+            </div>
+            <p class="section-lead">
+              Each tool answers a different question. All of them follow one rule: they never invent a value to fill
+              a gap.
+            </p>
+          </div>
+
+          <div class="bento">
+            <article class="feature feature-wide tilt" data-reveal>
+              <div class="feature-copy">
+                <span class="feature-tag">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2.5" width="14" height="15" rx="2" /><path d="M6.5 7h7M6.5 10.5h7M6.5 14h4" /></svg>
+                  Menu scan
+                </span>
+                <h3>A menu photo becomes <em>a working list.</em></h3>
+                <p>
+                  Drop in a photo or PDF. Text recognition runs on your device, then lists the dishes for you to review
+                  before anything is calculated.
+                </p>
+                <ul class="chip-list">
+                  <li>Photo or PDF</li>
+                  <li>On-device OCR</li>
+                  <li>No upload</li>
+                </ul>
+              </div>
+              <div class="menu-demo" aria-hidden="true">
+                <div class="menu-photo">
+                  <span class="micro-label">Menu photo</span>
+                  <p class="menu-dish"><span>Grilled salmon</span> <span>24</span></p>
+                  <p class="menu-dish is-picked"><span>Chicken pasta</span> <span>19</span></p>
+                  <p class="menu-dish"><span>Mushroom risotto</span> <span>18</span></p>
+                  <span class="scan-beam"></span>
+                </div>
+                <span class="menu-arrow">
+                  <svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+                </span>
+                <div class="menu-result">
+                  <span class="micro-label">Review</span>
+                  <strong>Chicken pasta</strong>
+                  <span>Pasta · tomato sauce · chicken</span>
+                  <span class="badge badge-amber">Weight needed</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="feature feature-basis tilt" data-reveal>
+              <span class="feature-tag">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6v4l3 2" /></svg>
+                The basis
+              </span>
+              <h3>Every answer shows <em>its work.</em></h3>
+              <p>
+                The analysis and the local assistant expose the method, the range, the confidence and the main missing
+                detail. No black box.
+              </p>
+              <div class="basis-demo" aria-hidden="true">
+                <div><span>Range</span><strong>56–79 g</strong></div>
+                <div><span>Method</span><strong>Estimated from ranges</strong></div>
+                <div><span>Missing</span><strong>Exact pasta weight</strong></div>
+              </div>
+              <p class="basis-foot">The assistant is local by default. It answers about your dish — it does not dose.</p>
+            </article>
+
+            <article class="feature tilt" data-reveal>
+              <span class="feature-tag">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14.5h14M5 11V7M10 11V4M15 11V8" /></svg>
+                Compare
+              </span>
+              <h3>Per serving.<br />Or per 100 g.</h3>
+              <p>A bigger plate is not a bigger portion. Compare dishes like with like — without ranking them as healthier.</p>
+              <div class="compare-demo" aria-hidden="true">
+                <div class="segment"><span>Per serving</span><span class="on">Per 100 g</span></div>
+                <div class="compare-bar"><span style="width: 32%"></span><b>16–23 g</b></div>
+                <div class="compare-bar"><span style="width: 72%"></span><b>35–44 g</b></div>
+              </div>
+            </article>
+
+            <article class="feature tilt" data-reveal>
+              <span class="feature-tag">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h9l3 3v10H4z" /><path d="M7 10h6M7 13h4" /></svg>
+                Your shelf
+              </span>
+              <h3>Your own <em>reference foods.</em></h3>
+              <p>Add a food with its per-100 g values, source name and date. Reuse saved dishes without starting over.</p>
+              <div class="food-demo" aria-hidden="true">
+                <div class="food-demo-head"><strong>Energy bar</strong><span class="badge badge-soft">My food</span></div>
+                <p>42 g carbohydrate / 100 g</p>
+                <span class="food-source">Pack label · 10 Dec 2026</span>
+              </div>
+            </article>
+
+            <article class="feature tilt" data-reveal>
+              <span class="feature-tag">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12v8H4z" /><path d="M7 16h6M6 3.5h8" /></svg>
+                To the table
+              </span>
+              <h3>A summary you can <em>hold.</em></h3>
+              <p>Print a compact page with the range, nutrients, assumptions and limits. Export JSON for a backup you control.</p>
+              <div class="print-demo" aria-hidden="true">
+                <span>CARBOHYDRATE / SERVING</span>
+                <strong>56–79 g</strong>
+                <p>Medium confidence · 350 g portion</p>
+                <hr />
+                <small>Educational estimate. Not insulin advice.</small>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-tour" id="how">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <p class="section-index">03 <span>How it works</span></p>
+            <div>
+              <h2 class="display">From a full menu to <em>one clear range.</em></h2>
+            </div>
+            <p class="section-lead">
+              Three steps, no account. Start wherever the meal starts for you — a menu, a plate or a recipe.
+            </p>
+          </div>
+
+          <div class="tour" data-reveal>
+            <div class="tour-left">
+              <div class="tour-tabs" role="tablist" aria-label="How SokeriMenu works">
+                <button class="tour-tab is-active" type="button" role="tab" id="tab-scan" aria-selected="true" aria-controls="panel-scan" data-tour="scan">
+                  <span class="tour-no">01</span>
+                  <span class="tour-tab-copy"><strong>Read the menu</strong><span>Photo, PDF or pasted text</span></span>
+                  <span class="tour-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="tour-tab" type="button" role="tab" id="tab-analysis" aria-selected="false" aria-controls="panel-analysis" data-tour="analysis" tabindex="-1">
+                  <span class="tour-no">02</span>
+                  <span class="tour-tab-copy"><strong>Understand the plate</strong><span>Ranges, sources and gaps</span></span>
+                  <span class="tour-arrow" aria-hidden="true">↗</span>
+                </button>
+                <button class="tour-tab" type="button" role="tab" id="tab-meal" aria-selected="false" aria-controls="panel-meal" data-tour="meal" tabindex="-1">
+                  <span class="tour-no">03</span>
+                  <span class="tour-tab-copy"><strong>Build the meal</strong><span>One total for the whole table</span></span>
+                  <span class="tour-arrow" aria-hidden="true">↗</span>
+                </button>
+              </div>
+
+              <div class="tour-panels">
+                <article class="tour-panel is-active" role="tabpanel" id="panel-scan" aria-labelledby="tab-scan" data-panel="scan">
+                  <h3>Start with the menu, not the guesswork.</h3>
+                  <p>Point the scanner at a paper menu or load a PDF. Local text recognition lists the dishes, and you correct the names before anything becomes an estimate.</p>
+                  <ul class="tick-list"><li>Text-recognition files can be prepared for offline use.</li><li>Every extracted dish stays editable.</li></ul>
+                </article>
+                <article class="tour-panel" role="tabpanel" id="panel-analysis" aria-labelledby="tab-analysis" data-panel="analysis" hidden>
+                  <h3>See the range, the confidence and the catch.</h3>
+                  <p>The analysis view keeps the low and high value together. It shows the ingredient sources, the missing information and the limits of the estimate.</p>
+                  <ul class="tick-list"><li>Adjust the portion and watch the range scale.</li><li>Choose per serving or per 100 g in comparisons.</li></ul>
+                </article>
+                <article class="tour-panel" role="tabpanel" id="panel-meal" aria-labelledby="tab-meal" data-panel="meal" hidden>
+                  <h3>One meal, one range, every dish visible.</h3>
+                  <p>Add dishes at one serving each. SokeriMenu combines the ranges, keeps the lowest confidence level, and excludes missing values instead of calling them zero.</p>
+                  <ul class="tick-list"><li>Up to eight dishes in one meal.</li><li>Print the whole table in one compact summary.</li></ul>
+                </article>
+              </div>
+
+              <a class="text-link" href="./#/">
+                Try it with your own menu
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" /></svg>
+              </a>
+            </div>
+
+            <div class="tour-stage">
+              <div class="tour-frame-back back-one" aria-hidden="true"></div>
+              <div class="tour-frame-back back-two" aria-hidden="true"></div>
+              <figure class="browser-frame">
+                <div class="browser-bar">
+                  <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="browser-url">sokerimenu · demo data</span>
+                  <span class="browser-demo">LIVE UI</span>
+                </div>
+                <div class="browser-screen">
+                  <img class="tour-slide is-active" data-slide="scan" src="./landing/images/scanner.webp" width="1400" height="1021" alt="SokeriMenu menu scanner with extracted dishes to review" />
+                  <img class="tour-slide" data-slide="analysis" src="./landing/images/analysis.webp" width="1400" height="1021" alt="SokeriMenu analysis view with a 56 to 79 gram carbohydrate range" loading="lazy" />
+                  <img class="tour-slide" data-slide="meal" src="./landing/images/meal.webp" width="1400" height="972" alt="SokeriMenu meal total with two dishes and a combined range" loading="lazy" />
+                </div>
+              </figure>
+              <figcaption class="stage-caption"><span class="caption-no">FIG. 02</span> Screens from the actual app · demo data</figcaption>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-safety" id="safety">
+        <div class="wrap safety-grid">
+          <div class="safety-copy" data-reveal>
+            <p class="section-index">04 <span>Honest by design</span></p>
+            <h2 class="display">When the plate is uncertain, <em>we say so.</em></h2>
+            <p class="section-lead">
+              A missing weight is not zero carbohydrate. An unlisted sauce is not an allergen-free promise. The app
+              keeps the gap visible instead of filling it.
+            </p>
+            <ul class="honesty-list">
+              <li><strong>Missing stays missing.</strong><span>Unknown values are excluded from totals, never treated as zero.</span></li>
+              <li><strong>Confidence is earned.</strong><span>A meal takes the confidence of its weakest dish.</span></li>
+              <li><strong>Sources stay attached.</strong><span>AI estimate, reference table or your own food — each ingredient says where it came from.</span></li>
+              <li><strong>No dosing. Ever.</strong><span>No insulin advice, no treatment plans, no medical-device claims.</span></li>
+            </ul>
+          </div>
+
+          <div class="safety-visual" data-reveal>
+            <span class="stamp" aria-hidden="true">No<br />guesswork</span>
+            <div class="safety-card-wrap">
+              <div class="uncertain-card tilt">
+                <div class="uncertain-head">
+                  <span class="micro-label">Chicken pasta</span>
+                  <span class="badge badge-amber">Low confidence</span>
+                </div>
+                <p class="uncertain-value" aria-label="No carbohydrate range available">?</p>
+                <p class="uncertain-title">Not enough information to estimate carbohydrate.</p>
+                <ul class="uncertain-list">
+                  <li>Portion weight is missing</li>
+                  <li>Cooking oil is unknown</li>
+                </ul>
+                <div class="uncertain-actions" aria-hidden="true">
+                  <span>Add a weight</span>
+                  <span class="is-quiet">Remove the uncertain part</span>
+                </div>
+                <p class="uncertain-foot">No range is better than a made-up range.</p>
+              </div>
+            </div>
+            <div class="safety-note">
+              <span class="note-line" aria-hidden="true"></span>
+              <p>Designed to disappoint you before it misleads you.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="privacy" id="privacy">
+        <div class="wrap">
+          <div class="privacy-head" data-reveal>
+            <p class="section-index light-index">05 <span>Private by default</span></p>
+            <h2 class="display">Your next meal is <em>nobody else's data.</em></h2>
+            <p>
+              There is no SokeriMenu account and no SokeriMenu server. Menus, dishes, history and custom foods are
+              stored in your browser. Export a backup or delete everything whenever you want.
+            </p>
+          </div>
+
+          <div class="privacy-grid">
+            <div class="data-stage" data-reveal>
+              <span class="privacy-orbit orbit-one" aria-hidden="true"></span>
+              <span class="privacy-orbit orbit-two" aria-hidden="true"></span>
+              <div class="vault tilt">
+                <div class="vault-top">
+                  <span class="vault-led" aria-hidden="true"></span>
+                  <span class="micro-label">In this browser</span>
+                  <span class="vault-lock" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+                  </span>
+                </div>
+                <div class="local-nodes">
+                  <span><i aria-hidden="true"></i> IndexedDB</span>
+                  <span><i aria-hidden="true"></i> OCR files</span>
+                  <span><i aria-hidden="true"></i> Your history</span>
+                </div>
+                <p>Your records never leave the device.</p>
+                <div class="vault-floor" aria-hidden="true"></div>
+              </div>
+              <div class="consent-path">
+                <span class="path-line" aria-hidden="true"></span>
+                <span class="consent-label">Only with your consent, per request</span>
+              </div>
+              <div class="data-provider">
+                <span class="micro-label">Optional</span>
+                <strong>Your AI provider</strong>
+                <p>Your key, your account. The request goes directly from this browser.</p>
+              </div>
+              <div class="data-never"><span>No account</span><span>No analytics</span><span>No cloud</span></div>
+            </div>
+
+            <div class="privacy-copy" data-reveal>
+              <div class="privacy-point">
+                <span class="privacy-no">01</span>
+                <div><h3>AI is optional. Off by default.</h3><p>Photo analysis and AI menu reading need your own provider key. The key stays in memory for the tab.</p></div>
+              </div>
+              <div class="privacy-point">
+                <span class="privacy-no">02</span>
+                <div><h3>Your records are yours to move.</h3><p>Export a complete JSON backup, dishes as CSV, or remove every record and local food in one step.</p></div>
+              </div>
+              <div class="privacy-point">
+                <span class="privacy-no">03</span>
+                <div><h3>The code is open.</h3><p>Read the source, audit the storage and check the calculations yourself.</p></div>
+              </div>
+              <a class="btn btn-ghost-light" href="https://github.com/erdalbirinci/SokeriMenu" target="_blank" rel="noreferrer">
+                View source on GitHub
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-faq" id="faq">
+        <div class="wrap faq-grid">
+          <div class="faq-head" data-reveal>
+            <p class="section-index">06 <span>Questions</span></p>
+            <h2 class="display">Before you <em>take a seat.</em></h2>
+            <p>Short answers about accounts, AI, data and what the app is not.</p>
+            <a class="text-link" href="./#/">
+              Open the app
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" /></svg>
+            </a>
+          </div>
+
+          <div class="faq-list" data-reveal>
+            <details>
+              <summary>Is SokeriMenu free?<span class="faq-icon" aria-hidden="true"></span></summary>
+              <p>Yes. The core tools run locally without an account or subscription. Optional AI features use your own provider key and may cost according to that provider.</p>
+            </details>
+            <details>
+              <summary>Does it work offline?<span class="faq-icon" aria-hidden="true"></span></summary>
+              <p>The app shell and your records work offline. Menu OCR can also work offline after you prepare the text-recognition files in Settings.</p>
+            </details>
+            <details>
+              <summary>Do I need an API key?<span class="faq-icon" aria-hidden="true"></span></summary>
+              <p>Not unless you want AI photo analysis or AI-assisted menu reading. Manual entry, calculations, menu text review and the local assistant work without one.</p>
+            </details>
+            <details>
+              <summary>What happens to my data?<span class="faq-icon" aria-hidden="true"></span></summary>
+              <p>Dishes, history, settings and custom foods stay in this browser's storage. Nothing goes to a SokeriMenu server because there is no SokeriMenu server. You can export or delete everything.</p>
+            </details>
+            <details>
+              <summary>Is this medical advice?<span class="faq-icon" aria-hidden="true"></span></summary>
+              <p>No. SokeriMenu is an educational food tool. It is not a medical device, an insulin calculator or a dosing guide. Always verify information that matters.</p>
+            </details>
+            <details>
+              <summary>Can I install it on my phone?<span class="faq-icon" aria-hidden="true"></span></summary>
+              <p>Yes. SokeriMenu is a progressive web app. Use your browser's “Install” or “Add to Home Screen” command. The layout adapts to phone screens.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="cta-ambient" aria-hidden="true">
+          <span class="cta-orbit ring-a"></span>
+          <span class="cta-orbit ring-b"></span>
+          <span class="cta-orbit ring-c"></span>
+          <span class="cta-orb"></span>
+        </div>
+        <div class="wrap cta-inner">
+          <p class="section-index light-index">Ready when you are</p>
+          <h2 class="display">Order with a <em>clearer picture.</em></h2>
+          <p>No sign-up. No account. Open it in your browser and start with the menu in front of you.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-large" href="./#/">
+              Open SokeriMenu
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 3.5 13 8l-4.5 4.5" /></svg>
+            </a>
+            <span class="cta-small">Installable as a PWA<br />Private by default</span>
+          </div>
+          <div class="cta-chip" aria-hidden="true">
+            <span>56–79<small>g</small></span>
+            <span>Estimated carbohydrate<br />Medium confidence</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="foot-top">
+          <div class="foot-brand">
+            <a class="brand" href="#top" aria-label="SokeriMenu home">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                  <rect width="64" height="64" rx="17" fill="currentColor" opacity="0.14" />
+                  <path d="M32 10c7 7.8 11.9 14.2 11.9 20.6A11.9 11.9 0 0 1 32 42.5a11.9 11.9 0 0 1-11.9-11.9C20.1 24.2 25 17.8 32 10Z" fill="currentColor" />
+                  <path d="M32 22v12M26.5 28.5h11" stroke="#07150e" stroke-width="3" stroke-linecap="round" />
+                  <path d="M19 47.5h26" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+                </svg>
+              </span>
+              <span class="brand-text"><strong>SokeriMenu</strong><span>Sokeri Labs</span></span>
+            </a>
+            <p>Understand your food before your first bite.</p>
+            <span class="foot-local"><i aria-hidden="true"></i> Local-first by design</span>
+          </div>
+          <nav class="foot-nav" aria-label="Footer">
+            <div>
+              <span>Product</span>
+              <a href="./#/">Open the app</a>
+              <a href="./#/ingredients">Ingredient reference</a>
+              <a href="./#/settings">Your data</a>
+            </div>
+            <div>
+              <span>About</span>
+              <a href="#product">Why it exists</a>
+              <a href="#privacy">Privacy</a>
+              <a href="#faq">FAQ</a>
+            </div>
+            <div>
+              <span>Elsewhere</span>
+              <a href="https://github.com/erdalbirinci/SokeriMenu" target="_blank" rel="noreferrer">Source code ↗</a>
+              <a href="https://erdalbirinci.github.io/SokeriLabs/" target="_blank" rel="noreferrer">Sokeri Labs ↗</a>
+              <a href="./landing/fonts/LICENSES.txt">Type licences</a>
+            </div>
+          </nav>
+        </div>
+        <div class="foot-disclaimer">
+          <p>
+            SokeriMenu provides educational food information and approximate nutritional estimates. It is not a medical
+            device, diagnostic tool, insulin calculator or substitute for professional medical advice. Nutritional
+            values may differ from actual restaurant recipes and portion sizes. Always verify important food
+            information when accuracy matters.
+          </p>
+          <p class="foot-meta">
+            <span>© <span id="year">2026</span> Sokeri Labs · MIT License</span>
+            <span>Set in Fraunces &amp; Manrope · OFL</span>
+            <span>Screens show demo data.</span>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./landing/landing.js" defer></script>
+  </body>
+</html>

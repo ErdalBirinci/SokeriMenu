@@ -27,13 +27,28 @@ export function ingredientFromReference(reference: IngredientReference, grams: n
     category: reference.category,
     grams,
     per100g: reference.per100g,
+    typicalPortionGrams: reference.typicalPortionGrams,
     source: 'database',
     confidence: 'medium',
-    sourceRef: {
-      name: 'SokeriMenu reference table',
-      detail: 'Approximate values per 100 g.',
-      retrievedAt: '2026-12-10',
-    },
+    sourceRef: reference.sourceName
+      ? { name: reference.sourceName, url: reference.sourceUrl, retrievedAt: reference.retrievedAt }
+      : {
+          name: 'SokeriMenu reference table',
+          detail: 'Approximate values per 100 g.',
+          retrievedAt: '2026-12-10',
+        },
+  };
+}
+
+/** Copy a dish with new IDs so it can be reused without changing the saved record. */
+export function duplicateDish(dish: Dish): Dish {
+  const timestamp = nowIso();
+  return {
+    ...dish,
+    id: createId('dish'),
+    ingredients: dish.ingredients.map((ingredient) => ({ ...ingredient, id: createId('ing') })),
+    createdAt: timestamp,
+    updatedAt: timestamp,
   };
 }
 

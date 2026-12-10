@@ -85,6 +85,28 @@ function IngredientRow({
         </button>
       </div>
 
+      {ingredient.typicalPortionGrams ? (
+        <div className="portion-chips">
+          <span className="hint">
+            {t('editor.typicalPortion')}: ~{ingredient.typicalPortionGrams} g
+          </span>
+          {[0.5, 1, 2].map((factor) => {
+            const grams = Math.max(1, Math.round(ingredient.typicalPortionGrams! * factor));
+            return (
+              <button
+                key={factor}
+                type="button"
+                className="chip-btn"
+                onClick={() => onChange({ ...ingredient, grams })}
+                aria-label={`${t('editor.typicalPortion')} ${grams} g`}
+              >
+                {factor === 0.5 ? '½' : factor} × {grams} g
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
       <div className="ingredient-meta">
         <span className={`source-tag source-${ingredient.source}`}>
           {ingredient.source === 'database'

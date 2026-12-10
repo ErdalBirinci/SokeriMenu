@@ -1,29 +1,61 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
-import { LANGUAGE_NAMES } from '../../i18n';
-import type { Language } from '../../types';
+import { buildExportBundle, downloadFile } from '../../services/storage/repository';
+import { markBackupExported, shouldShowBackupReminder, snoozeBackupReminder } from '../../services/storage/backupReminder';
 
-const NAV_ITEMS: Array<{ to: string; key: 'nav.dashboard' | 'nav.scan' | 'nav.photo' | 'nav.manual' | 'nav.compare' | 'nav.library' | 'nav.assistant' }> = [
+const NAV_ITEMS: Array<{
+  to: string;
+  key: 'nav.dashboard' | 'nav.scan' | 'nav.photo' | 'nav.manual' | 'nav.compare' | 'nav.meal' | 'nav.library' | 'nav.assistant';
+}> = [
   { to: '/', key: 'nav.dashboard' },
   { to: '/scan', key: 'nav.scan' },
   { to: '/photo', key: 'nav.photo' },
   { to: '/manual', key: 'nav.manual' },
   { to: '/compare', key: 'nav.compare' },
+  { to: '/meal', key: 'nav.meal' },
   { to: '/library', key: 'nav.library' },
   { to: '/assistant', key: 'nav.assistant' },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t, language, updateSettings, toasts, dismissToast, storagePersistent } = useApp();
+  const { t, toasts, dismissToast, storagePersistent, savedDishes, history, settings, notify } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const [online, setOnline] = useState(() => navigator.onLine);
+  const [updateReady, setUpdateReady] = useState(false);
+  const [backupDue, setBackupDue] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     setMenuOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const hasData = savedDishes.length > 0 || history.length > 0;
+    setBackupDue(shouldShowBackupReminder(hasData));
+  }, [savedDishes, history]);
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    const onControllerChange = () => {
+      if (hadController) setUpdateReady(true);
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+    return () => navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+  }, []);
+
+  const exportBackup = () => {
+    downloadFile(
+      JSON.stringify(buildExportBundle(savedDishes, history, settings), null, 2),
+      'sokerimenu-backup.json',
+      'application/json',
+    );
+    markBackupExported();
+    setBackupDue(false);
+    notify(t('backup.done'), 'success');
+  };
 
   useEffect(() => {
     const onOnline = () => setOnline(true);
@@ -73,20 +105,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="header-tools">
-            <label className="lang-select">
-              <span className="visually-hidden">{t('settings.language')}</span>
-              <select
-                value={language}
-                onChange={(event) => updateSettings({ language: event.target.value as Language })}
-                aria-label={t('settings.language')}
-              >
-                {(Object.keys(LANGUAGE_NAMES) as Language[]).map((code) => (
-                  <option key={code} value={code}>
-                    {LANGUAGE_NAMES[code]}
-                  </option>
-                ))}
-              </select>
-            </label>
             <Link to="/settings" className="icon-btn" aria-label={t('nav.settings')} title={t('nav.settings')}>
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7">
                 <circle cx="12" cy="12" r="3" />
@@ -126,6 +144,40 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
       </header>
 
+      {updateReady ? (
+        <div className="offline-banner offline-banner-info" role="status">
+          <span>
+            <strong>{t('update.title')}</strong> {t('update.text')}
+          </span>
+          <div className="banner-actions">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.location.reload()}>
+              {t('update.reload')}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {backupDue ? (
+        <div className="offline-banner offline-banner-info" role="status">
+          <span>
+            <strong>{t('backup.title')}.</strong> {t('backup.text')}
+          </span>
+          <div className="banner-actions">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={exportBackup}>
+              {t('backup.export')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                snoozeBackupReminder();
+                setBackupDue(false);
+              }}
+            >
+              {t('backup.later')}
+            </button>
+          </div>
+        </div>
+      ) : null}
       {!online ? (
         <div className="offline-banner" role="status">
           {t('error.offline')}

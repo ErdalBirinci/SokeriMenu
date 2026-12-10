@@ -1,6 +1,7 @@
 import type { Dish, HistoryEntry, SavedDish, Settings } from '../../types';
 import { analyseDish } from '../../engines/analysisEngine';
 import { createId, nowIso } from '../../utils/id';
+import { importCustomFoods, loadCustomFoods, type CustomFood } from '../food/customFoods';
 import { clearStore, deleteRecord, getAll, putRecord, clearDatabase } from './db';
 
 const EXPORT_SCHEMA_VERSION = 1;
@@ -12,6 +13,7 @@ interface ExportBundle {
   settings?: Settings;
   dishes: SavedDish[];
   history: HistoryEntry[];
+  foods?: CustomFood[];
 }
 
 export async function loadSavedDishes(): Promise<SavedDish[]> {
@@ -62,6 +64,7 @@ export function buildExportBundle(
   dishes: SavedDish[],
   history: HistoryEntry[],
   settings?: Settings,
+  foods: CustomFood[] = loadCustomFoods(),
 ): ExportBundle {
   return {
     app: 'SokeriMenu',
@@ -70,6 +73,7 @@ export function buildExportBundle(
     settings,
     dishes,
     history,
+    foods,
   };
 }
 
@@ -131,6 +135,7 @@ export async function importBundle(raw: unknown, replace = false): Promise<Impor
       skipped += 1;
     }
   }
+  importCustomFoods(bundle.foods);
   return { dishes: saved, history: savedHistory, skipped };
 }
 

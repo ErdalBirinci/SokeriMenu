@@ -84,6 +84,9 @@ export function AnalysisView({ dish, onDishChange, onEdit }: Props) {
               {t('results.edit')}
             </Button>
           ) : null}
+          <Button variant="ghost" onClick={() => window.print()}>
+            {t('results.print')}
+          </Button>
         </div>
       </header>
 
@@ -152,6 +155,9 @@ export function AnalysisView({ dish, onDishChange, onEdit }: Props) {
                     <td>
                       <span className="ingredient-name">{ingredient.name}</span>
                       {ingredient.possible ? <span className="tag tag-possible">{t('editor.possible')}</span> : null}
+                      {ingredient.sourceRef?.name ? (
+                        <span className="ingredient-source">{ingredient.sourceRef.name}</span>
+                      ) : null}
                     </td>
                     <td>{ingredient.grams === null ? <span className="muted">{t('results.weightUnknown')}</span> : `${ingredient.grams} g`}</td>
                     <td>{carbForIngredient(ingredient, settings.carbDisplay)}</td>

@@ -1,25 +1,21 @@
-import type { Dish, Language } from '../../types';
+import type { Dish } from '../../types';
 import { AiError } from './types';
 import type { AiCredentials, AiDishPayload, AiMenuDishPayload } from './types';
 import { createProvider } from './providers';
 import { assistantPrompt, assistantSystemPrompt, foodPhotoPrompt, menuExtractionPrompt } from './prompts';
 import { guardAssistantText, parseAiDish, parseAiMenu } from './parse';
 
-function languageName(language: Language): string {
-  return language === 'fi' ? 'Finnish' : language === 'tr' ? 'Turkish' : 'English';
-}
-
 /** External request 1: extract dish structure from OCR or PDF text. */
 export async function extractMenuWithAi(
   credentials: AiCredentials,
   menuText: string,
-  language: Language,
   signal?: AbortSignal,
 ): Promise<AiMenuDishPayload[]> {
   if (menuText.trim().length < 10) throw new AiError('invalid-response', 'There is no menu text to analyse.');
   const provider = createProvider(credentials);
   const raw = await provider.complete({
-    system: `You extract restaurant menu data. You never invent dishes, prices or portion sizes. Answer with JSON only. Write user-facing lists in ${languageName(language)}.`,
+    system:
+      'You extract restaurant menu data. You never invent dishes, prices or portion sizes. Answer with JSON only. Write user-facing lists in English.',
     prompt: menuExtractionPrompt(menuText),
     json: true,
     signal,
@@ -32,13 +28,12 @@ export async function analyseFoodPhoto(
   credentials: AiCredentials,
   imageDataUrl: string,
   userNote: string,
-  language: Language,
   signal?: AbortSignal,
 ): Promise<AiDishPayload> {
   const provider = createProvider(credentials);
   const raw = await provider.complete({
     system: 'You are a careful food description assistant. You separate visible components and give wide, clearly uncertain ranges. You never give medical or insulin advice.',
-    prompt: foodPhotoPrompt(userNote, languageName(language)),
+    prompt: foodPhotoPrompt(userNote),
     images: [imageDataUrl],
     json: true,
     signal,
@@ -52,12 +47,11 @@ export async function askAssistant(
   dish: Dish,
   summary: string,
   question: string,
-  language: Language,
   signal?: AbortSignal,
 ): Promise<string> {
   const provider = createProvider(credentials);
   const raw = await provider.complete({
-    system: assistantSystemPrompt(languageName(language)),
+    system: assistantSystemPrompt(),
     prompt: assistantPrompt(question.slice(0, 1000), dish, summary),
     signal,
   });

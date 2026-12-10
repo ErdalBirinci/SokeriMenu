@@ -1,9 +1,8 @@
-import type { Dish, Language, Preferences, Settings } from '../../types';
+import type { Dish, Preferences, Settings } from '../../types';
 
 const KEY = 'sokerimenu.preferences.v1';
 
 const DEFAULT_SETTINGS: Settings = {
-  language: 'en',
   carbDisplay: 'total',
   units: 'metric',
   ai: {
@@ -18,20 +17,14 @@ export const DEFAULT_PREFERENCES: Preferences = {
   comparisonIds: [],
 };
 
-const LANGUAGES: Language[] = ['en', 'fi', 'tr'];
-
 function parsePreferences(raw: string | null): Preferences {
   if (!raw) return structuredClone(DEFAULT_PREFERENCES);
   try {
     const data = JSON.parse(raw) as Partial<Preferences>;
     const settings = (data.settings ?? {}) as Partial<Settings>;
-    const language = LANGUAGES.includes(settings.language as Language)
-      ? (settings.language as Language)
-      : DEFAULT_SETTINGS.language;
     const ai = (settings.ai ?? DEFAULT_SETTINGS.ai) as Partial<Settings['ai']>;
     return {
       settings: {
-        language,
         carbDisplay: settings.carbDisplay === 'available' ? 'available' : 'total',
         units: settings.units === 'imperial' ? 'imperial' : 'metric',
         ai: {
@@ -67,4 +60,3 @@ export function savePreferences(preferences: Preferences): void {
     /* Storage can be full or blocked. The in-memory state still works for this session. */
   }
 }
-

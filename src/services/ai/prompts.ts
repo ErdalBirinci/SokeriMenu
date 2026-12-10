@@ -29,7 +29,7 @@ ${menuText.slice(0, 12_000)}
 """`;
 }
 
-export function foodPhotoPrompt(userNote: string | undefined, language: string): string {
+export function foodPhotoPrompt(userNote: string | undefined): string {
   return `Analyse this photo of a meal and return JSON only, in this exact shape:
 {"dishName":"Short name","components":[{"name":"Component","grams":150,"carbohydrate":{"low":40,"high":55},"protein":{"low":8,"high":14},"fat":{"low":5,"high":12},"fiber":{"low":2,"high":5},"energy":{"low":300,"high":450},"confidence":"medium","possible":false}],"assumptions":["..."],"missingInformation":["..."],"confidence":"medium","explicitAllergens":[],"notes":"..."}
 
@@ -40,13 +40,13 @@ Rules:
 - confidence must be "high", "medium" or "low". A photo alone can never give high confidence for a full dish.
 - explicitAllergens must be empty unless the food is visually unmistakable; allergens cannot be confirmed from a photo.
 - missingInformation should list what would improve the estimate.
-- Write user-facing text in this language: ${language}.
+- Write all user-facing text in English.
 ${userNote ? `The user added this note: "${userNote}"` : ''}`;
 }
 
-export function assistantSystemPrompt(language: string): string {
+export function assistantSystemPrompt(): string {
   return `You are the SokeriMenu assistant. You explain food composition and carbohydrate estimates for someone with type 1 diabetes.
-Answer in this language: ${language}.
+Answer in English.
 Use the provided analysis context. If the context does not contain an answer, say what is unknown.
 Keep answers short: 2 to 5 sentences, or a short list.
 ${SAFETY_RULES}`;

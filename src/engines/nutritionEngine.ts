@@ -1,4 +1,4 @@
-import type { CarbBasis, NutrientTotals, Per100g } from '../types';
+import type { CarbBasis, NutrientTotals, Per100g, Range } from '../types';
 
 export function roundTo(value: number, digits = 1): number {
   const factor = 10 ** digits;
@@ -137,6 +137,16 @@ export function scaleTotals(totals: NutrientTotals, factor: number): NutrientTot
 /** Divide a dish total by its serving count. */
 export function perServing(totals: NutrientTotals, servings: number): NutrientTotals {
   return scaleTotals(totals, 1 / Math.max(1, servings));
+}
+
+/** Scale a per-serving range to 100 g, using the weight of one serving. */
+export function scaleRangeToWeight(range: Range, gramsPerServing: number): Range {
+  if (!Number.isFinite(gramsPerServing) || gramsPerServing <= 0) return { low: null, high: null };
+  const factor = 100 / gramsPerServing;
+  return {
+    low: range.low === null ? null : Math.floor(range.low * factor),
+    high: range.high === null ? null : Math.ceil(range.high * factor),
+  };
 }
 
 /** Carbohydrate for display in the chosen convention, with documented fallback. */

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/common/Button';
+import { ConfidenceBadge } from '../components/common/ConfidenceBadge';
 import { AiConsentDialog } from '../components/analysis/AiConsentDialog';
 import { localAssistantAnswer } from '../services/assistant/localAssistant';
 import { askAssistant } from '../services/ai';
@@ -17,15 +18,7 @@ interface ChatMessage {
 }
 
 export function Assistant() {
-  const {
-    t,
-    language,
-    settings,
-    apiKey,
-    currentDish,
-    analysis,
-    notify,
-  } = useApp();
+  const { t, settings, apiKey, currentDish, analysis, notify } = useApp();
   const [mode, setMode] = useState<'local' | 'ai'>('local');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -45,7 +38,7 @@ export function Assistant() {
   };
 
   const answerLocally = (question: string) => {
-    push('assistant', localAssistantAnswer(question, currentDish, analysis, language), 'local');
+    push('assistant', localAssistantAnswer(question, currentDish, analysis), 'local');
   };
 
   const answerWithAi = async (question: string) => {
@@ -70,7 +63,6 @@ export function Assistant() {
         currentDish,
         analysisSummary(currentDish, analysis),
         question,
-        language,
       );
       push('assistant', answer, 'ai');
     } catch (error) {
@@ -114,13 +106,17 @@ export function Assistant() {
           <div className="assistant-context">
             {currentDish ? (
               <>
-                <span className="muted">{t('results.title')}:</span> <strong>{currentDish.name}</strong>
+                <span className="muted">{t('assistant.basedOn')}:</span> <strong>{currentDish.name}</strong>
                 {analysis ? (
                   <>
                     {' · '}
                     {analysis.perServingRanges.carbohydrate.low !== null
                       ? `${analysis.perServingRanges.carbohydrate.low}–${analysis.perServingRanges.carbohydrate.high} g`
                       : t('common.unavailable')}
+                    {' · '}
+                    {t(`results.method.${analysis.method}`)}
+                    {' · '}
+                    <ConfidenceBadge confidence={analysis.confidence} showLabel />
                   </>
                 ) : null}
               </>
@@ -143,6 +139,11 @@ export function Assistant() {
           </label>
         </div>
 
+        {currentDish?.missingInformation[0] ? (
+          <p className="hint">
+            {t('assistant.missingDetail')}: {currentDish.missingInformation[0]}
+          </p>
+        ) : null}
         <p className="hint">{mode === 'ai' ? t('assistant.aiHint') : t('assistant.localHint')}</p>
         {!aiReady ? <p className="hint">{t('assistant.aiDisabled')}</p> : null}
 

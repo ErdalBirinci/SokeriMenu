@@ -20,8 +20,6 @@ type EstimateSource = 'user' | 'database' | 'ai' | 'unknown';
 
 type DishSource = 'manual' | 'menu' | 'photo' | 'library';
 
-export type Language = 'en' | 'fi' | 'tr';
-
 export interface Range {
   low: number | null;
   high: number | null;
@@ -75,6 +73,8 @@ export interface Ingredient {
   grams: number | null;
   /** Reference values per 100 g, when known. */
   per100g: Per100g | null;
+  /** Typical portion from the reference table, grams. Approximate. */
+  typicalPortionGrams?: number;
   /** Estimated nutrition for this portion (AI or user estimate), when used instead of per100g. */
   estimate?: NutrientRangeSet | null;
   source: EstimateSource;
@@ -157,7 +157,6 @@ export interface AiProviderConfig {
 }
 
 export interface Settings {
-  language: Language;
   /** Which carbohydrate convention the interface shows first. */
   carbDisplay: 'total' | 'available';
   units: 'metric' | 'imperial';

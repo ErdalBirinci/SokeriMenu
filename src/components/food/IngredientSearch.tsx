@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { INGREDIENT_REFERENCE } from '../../data/ingredients';
+import { customFoodToReference, loadCustomFoods } from '../../services/food/customFoods';
 import type { IngredientReference } from '../../data/ingredients';
 import { useApp } from '../../context/AppContext';
 
@@ -16,9 +17,12 @@ export function IngredientSearch({ onSelect, placeholder, label }: Props) {
   const results = useMemo(() => {
     const value = query.trim().toLocaleLowerCase();
     if (value.length < 2) return [];
-    return INGREDIENT_REFERENCE.filter((item) =>
-      [item.name, ...item.aliases].some((name) => name.toLocaleLowerCase().includes(value)),
-    ).slice(0, 8);
+    const custom = loadCustomFoods().map(customFoodToReference);
+    return [...custom, ...INGREDIENT_REFERENCE]
+      .filter((item) =>
+        [item.name, ...item.aliases].some((name) => name.toLocaleLowerCase().includes(value)),
+      )
+      .slice(0, 8);
   }, [query]);
 
   return (
@@ -47,6 +51,7 @@ export function IngredientSearch({ onSelect, placeholder, label }: Props) {
               >
                 <span className="search-result-name">{reference.name}</span>
                 <span className="search-result-meta">
+                  {reference.custom ? `${t('reference.custom')} · ` : ''}
                   {reference.per100g.carbohydrate ?? '—'} g {t('results.carbohydrate').toLocaleLowerCase()} /{' '}
                   {t('reference.per100g')}
                 </span>

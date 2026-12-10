@@ -33,19 +33,8 @@ npm run build
 - Calculation logic belongs in `src/engines/` and must be independent of React and AI providers.
 - Keep nutrient values nullable. Missing data is `null`, never `0`.
 - Every new calculation or convention gets unit tests near the engine.
-- UI text goes through `t()` and exists in `src/i18n/en.ts`, `fi.ts` and `tr.ts`.
+- UI text goes through `t()` and exists in `src/i18n/en.ts`. The app interface is English only.
 - Prefer existing components and CSS classes over new dependencies.
-
-## Adding a language
-
-1. Copy `src/i18n/en.ts` and translate every value.
-2. Add the language to `Language` in `src/types/index.ts`.
-3. Register the dictionary and locale in `src/i18n/index.ts`.
-4. Add the language name to `LANGUAGE_NAMES`.
-5. Map the OCR language in `src/services/ocr/ocrService.ts`.
-6. Type-check: a missing key is a compile error.
-
-Do not translate medical terms mechanically. Check how each term is used by clinicians in that language.
 
 ## Adding a nutrition reference
 
@@ -62,7 +51,7 @@ Keep values plausible averages and cite the kind of source in the reference tabl
 
 - [ ] The change is limited to the request.
 - [ ] Type check, lint, unit tests, build and relevant end-to-end tests pass.
-- [ ] New user-visible text exists in all three languages.
+- [ ] New user-visible text is in English.
 - [ ] No new external request without documentation in PRIVACY.md and README.md.
 - [ ] No insulin or treatment advice anywhere.
 - [ ] Missing data still displays as unavailable.

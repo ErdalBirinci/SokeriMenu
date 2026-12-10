@@ -12,6 +12,8 @@ import {
   toCsv,
 } from '../services/storage/repository';
 import { formatDate } from '../utils/id';
+import { duplicateDish } from '../services/nutrition/dishBuilder';
+import { markBackupExported } from '../services/storage/backupReminder';
 
 export function Favorites() {
   const {
@@ -52,9 +54,18 @@ export function Favorites() {
     navigate('/results');
   };
 
+  const reuseEntry = (dishId: string) => {
+    const entry = savedDishes.find((item) => item.dish.id === dishId);
+    if (!entry) return;
+    setCurrentDish(duplicateDish(entry.dish));
+    notify(t('library.reused'), 'info');
+    navigate('/results');
+  };
+
   const exportJson = () => {
     const bundle = buildExportBundle(savedDishes, history, settings);
     downloadFile(JSON.stringify(bundle, null, 2), 'sokerimenu-backup.json', 'application/json');
+    markBackupExported();
   };
 
   const exportCsv = () => {
@@ -155,6 +166,9 @@ export function Favorites() {
                 <div className="saved-actions">
                   <Button variant="primary" size="sm" onClick={() => openEntry(entry.dish.id)}>
                     {t('library.open')}
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => reuseEntry(entry.dish.id)}>
+                    {t('library.useAgain')}
                   </Button>
                   <Button variant="secondary" size="sm" onClick={() => void toggleFavorite(entry.id)}>
                     {entry.favorite ? `★ ${t('library.favorite')}` : `☆ ${t('library.favorite')}`}

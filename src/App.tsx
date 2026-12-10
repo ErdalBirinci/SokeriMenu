@@ -6,6 +6,7 @@ import { FoodAnalyzer } from './pages/FoodAnalyzer';
 import { ManualAnalyzer } from './pages/ManualAnalyzer';
 import { AnalysisResults } from './pages/AnalysisResults';
 import { MealComparison } from './pages/MealComparison';
+import { MealBuilder } from './pages/MealBuilder';
 import { Favorites } from './pages/Favorites';
 import { History } from './pages/History';
 import { Settings } from './pages/Settings';
@@ -22,6 +23,7 @@ export function App() {
         <Route path="/manual" element={<ManualAnalyzer />} />
         <Route path="/results" element={<AnalysisResults />} />
         <Route path="/compare" element={<MealComparison />} />
+        <Route path="/meal" element={<MealBuilder />} />
         <Route path="/library" element={<Favorites />} />
         <Route path="/history" element={<History />} />
         <Route path="/settings" element={<Settings />} />
