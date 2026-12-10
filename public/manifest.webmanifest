@@ -1,0 +1,21 @@
+{
+  "name": "SokeriMenu",
+  "short_name": "SokeriMenu",
+  "description": "Understand your food before your first bite. Restaurant menu and carbohydrate estimates for people with type 1 diabetes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f4ee",
+  "theme_color": "#f6f4ee",
+  "lang": "en",
+  "categories": ["health", "food", "utilities"],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

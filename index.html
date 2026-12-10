@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SokeriMenu — Understand your food before your first bite</title>
+    <meta
+      name="description"
+      content="SokeriMenu helps people with type 1 diabetes read restaurant menus, estimate carbohydrates and compare dishes. Local-first and private."
+    />
+    <meta name="theme-color" content="#f6f4ee" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script>
+      // Register the offline shell. The app works without it; it only caches static files.
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', function () {
+          var sw = new URL('sw.js', document.baseURI).toString();
+          navigator.serviceWorker.register(sw, { scope: new URL('./', document.baseURI).pathname }).catch(function () {
+            /* offline shell is optional */
+          });
+        });
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>SokeriMenu needs JavaScript to run. All data stays in your browser.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

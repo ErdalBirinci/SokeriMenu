@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SokeriMenu">
+  <rect width="64" height="64" rx="16" fill="#1f3d31"/>
+  <path d="M32 10c7 7.8 11.9 14.2 11.9 20.6A11.9 11.9 0 0 1 32 42.5a11.9 11.9 0 0 1-11.9-11.9C20.1 24.2 25 17.8 32 10Z" fill="#f4f2e8"/>
+  <path d="M32 22v12M26.5 28.5h11" stroke="#1f3d31" stroke-width="3" stroke-linecap="round"/>
+  <path d="M19 47.5h26" stroke="#8fbb9c" stroke-width="3" stroke-linecap="round"/>
+</svg>
