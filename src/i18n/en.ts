@@ -248,6 +248,13 @@ export const en = {
   'meal.totalNote': 'One serving of each dish.',
   'meal.confidenceNote': 'Confidence uses the lowest-rated dish. Estimates are not insulin advice.',
 
+  'handoff.button': 'Prepare for SokeriPlate',
+  'handoff.note':
+    'Saves a small JSON file on this device for SokeriPlate. Nothing is uploaded, and the carbohydrate range stays a range.',
+  'handoff.unavailable':
+    'A complete carbohydrate range is needed before this meal can go to SokeriPlate.',
+  'handoff.done': 'Handoff file downloaded. Open it in SokeriPlate.',
+
   'library.title': 'Food library',
   'library.subtitle': 'Saved dishes, notes and corrections. Stored only in this browser.',
   'library.search': 'Search dishes, restaurants or tags',

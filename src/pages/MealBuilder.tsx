@@ -6,6 +6,8 @@ import { summariseMeal } from '../engines/mealEngine';
 import { Button } from '../components/common/Button';
 import { ConfidenceBadge } from '../components/common/ConfidenceBadge';
 import { Modal } from '../components/common/Modal';
+import { downloadFile } from '../services/storage/repository';
+import { buildHandoff, handoffFilename, serialiseHandoff } from '../services/handoff/handoff';
 
 const MEAL_KEY = 'sokerimenu.meal.v1';
 const MAX_DISHES = 8;
@@ -37,6 +39,7 @@ export function MealBuilder() {
   const [ids, setIds] = useState<string[]>(loadMealIds);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [handoffStatus, setHandoffStatus] = useState('');
 
   useEffect(() => {
     try {
@@ -87,6 +90,21 @@ export function MealBuilder() {
 
   const available = savedDishes.filter((entry) => !ids.includes(entry.dish.id) && matchesQuery(entry));
   const hasRange = meal.carbRange.low !== null || meal.carbRange.high !== null;
+  const handoffReady = useMemo(() => buildHandoff(meal).ok, [meal]);
+
+  const prepareHandoff = () => {
+    const result = buildHandoff(meal);
+    if (!result.ok) {
+      setHandoffStatus(t('handoff.unavailable'));
+      return;
+    }
+    downloadFile(
+      serialiseHandoff(result.payload),
+      handoffFilename(result.payload.meal.name),
+      'application/json',
+    );
+    setHandoffStatus(t('handoff.done'));
+  };
 
   return (
     <div className="page stack-lg">
@@ -107,9 +125,19 @@ export function MealBuilder() {
             </Button>
           ) : null}
           {dishes.length > 0 ? (
-            <Button variant="ghost" onClick={() => window.print()}>
-              {t('results.print')}
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                onClick={prepareHandoff}
+                disabled={!handoffReady}
+                aria-describedby="plate-handoff-note"
+              >
+                {t('handoff.button')}
+              </Button>
+              <Button variant="ghost" onClick={() => window.print()}>
+                {t('results.print')}
+              </Button>
+            </>
           ) : null}
         </div>
         {ids.length > 0 ? (
@@ -118,6 +146,17 @@ export function MealBuilder() {
           </Button>
         ) : null}
       </div>
+
+      {dishes.length > 0 ? (
+        <>
+          <p id="plate-handoff-note" className="hint">
+            {handoffReady ? t('handoff.note') : t('handoff.unavailable')}
+          </p>
+          <p className="visually-hidden" role="status" aria-live="polite">
+            {handoffStatus}
+          </p>
+        </>
+      ) : null}
 
       {dishes.length === 0 ? (
         <div className="empty-state">
