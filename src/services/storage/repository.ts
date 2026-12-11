@@ -1,4 +1,4 @@
-import type { Dish, HistoryEntry, SavedDish, Settings } from '../../types';
+import type { Dish, HistoryEntry, SavedDish, SavedMenu, Settings } from '../../types';
 import { analyseDish } from '../../engines/analysisEngine';
 import { createId, nowIso } from '../../utils/id';
 import { importCustomFoods, loadCustomFoods, type CustomFood } from '../food/customFoods';
@@ -50,6 +50,19 @@ export async function addHistoryEntry(dish: Dish, result: HistoryEntry['result']
     await deleteRecord('history', old.id);
   }
   return entry;
+}
+
+export async function loadSavedMenus(): Promise<SavedMenu[]> {
+  const all = await getAll<SavedMenu>('menus');
+  return all.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export async function saveSavedMenu(menu: SavedMenu): Promise<boolean> {
+  return putRecord('menus', menu);
+}
+
+export async function removeSavedMenu(id: string): Promise<void> {
+  await deleteRecord('menus', id);
 }
 
 export async function clearHistory(): Promise<void> {

@@ -240,6 +240,11 @@ export function MealBuilder() {
         </>
       )}
 
+      <p className="fine-print">
+        <Link className="link-inline" to="/questions">
+          {t('questions.link')}
+        </Link>
+      </p>
       <p className="fine-print">{t('disclaimer.short')}</p>
 
       <Modal

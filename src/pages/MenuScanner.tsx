@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Dish } from '../types';
 import { useApp } from '../context/AppContext';
 import { FileDrop } from '../components/upload/FileDrop';
@@ -20,6 +20,8 @@ import { AiError } from '../services/ai/types';
 import type { AiCredentials } from '../services/ai/types';
 import { createEmptyDish } from '../services/nutrition/dishBuilder';
 import { createDemoDishes } from '../data/demo';
+import { createSavedMenu } from '../services/menu/menuShelf';
+import { loadSavedMenus, saveSavedMenu } from '../services/storage/repository';
 import { providerLabel } from '../utils/aiLabels';
 import { plural } from '../i18n';
 import { createId } from '../utils/id';
@@ -74,6 +76,12 @@ export function MenuScanner() {
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<Dish | null>(null);
   const [consentOpen, setConsentOpen] = useState(false);
+  const [savedMenuId, setSavedMenuId] = useState<string | null>(null);
+  const [saveMessage, setSaveMessage] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedMenu = searchParams.get('menu');
+  const requestedMenuHandled = useRef(false);
   const urls = useRef<string[]>([]);
 
   useEffect(
@@ -90,6 +98,27 @@ export function MenuScanner() {
       /* storage can be full or blocked */
     }
   }, [menuText, restaurant, dishes]);
+
+  // A saved menu is reopened from the shelf by id. The text is parsed again, so
+  // no OCR pass runs and no old analysis is trusted as current.
+  useEffect(() => {
+    if (!requestedMenu || requestedMenuHandled.current) return;
+    requestedMenuHandled.current = true;
+    void (async () => {
+      const found = (await loadSavedMenus()).find((menu) => menu.id === requestedMenu);
+      if (!found) {
+        setError(t('menus.notFound'));
+        return;
+      }
+      const parsed = parseMenuText(found.menuText);
+      setRestaurant(found.restaurant);
+      setMenuText(found.menuText);
+      setDishes(parsed.items.map((item) => buildDishFromParsedItem(item, found.restaurant)));
+      setSavedMenuId(found.id);
+      setSaveMessage(t('menus.opened'));
+      setSearchParams({}, { replace: true });
+    })();
+  }, [requestedMenu, setSearchParams, t]);
 
   const addPage = (blob: Blob, label: string) => {
     const url = URL.createObjectURL(blob);
@@ -170,6 +199,41 @@ export function MenuScanner() {
     } finally {
       setBusy('idle');
     }
+  };
+
+  const saveCurrentMenu = async () => {
+    setSaveError('');
+    setSaveMessage('');
+    if (!restaurant.trim()) {
+      setSaveError(t('menus.nameRequired'));
+      return;
+    }
+    if (dishes.length === 0) {
+      setSaveError(t('menus.nothing'));
+      return;
+    }
+    const existing = savedMenuId
+      ? (await loadSavedMenus()).find((menu) => menu.id === savedMenuId)
+      : undefined;
+    const result = createSavedMenu({ restaurant, menuText, existing });
+    if (!result.ok) {
+      setSaveError(
+        result.reason === 'no-name'
+          ? t('menus.nameRequired')
+          : result.reason === 'no-text'
+            ? t('menus.nothing')
+            : t('scan.empty'),
+      );
+      return;
+    }
+    const stored = await saveSavedMenu(result.menu);
+    if (!stored) {
+      setSaveError(t('error.storage'));
+      return;
+    }
+    setSavedMenuId(result.menu.id);
+    setSaveMessage(existing ? t('menus.updated') : t('menus.saved'));
+    notify(existing ? t('menus.updated') : t('menus.saved'), 'success');
   };
 
   const credentials = (): AiCredentials | null => {
@@ -374,6 +438,9 @@ export function MenuScanner() {
               <h2>{t('scan.resultsTitle')}</h2>
               <p className="muted">{plural(t, 'scan.resultsHint', dishes.length)}</p>
             </div>
+            <Link className="link-inline" to="/questions">
+              {t('questions.link')}
+            </Link>
           </div>
           <ul className="dish-list">
             {dishes.map((dish) => (
@@ -403,6 +470,25 @@ export function MenuScanner() {
               </li>
             ))}
           </ul>
+          <div className="saved-menu-actions">
+            <Button variant="secondary" onClick={() => void saveCurrentMenu()}>
+              {t('menus.save')}
+            </Button>
+            <Link className="link-inline" to="/menus">
+              {t('menus.openShelf')}
+            </Link>
+          </div>
+          {saveError ? (
+            <p className="banner banner-error" role="alert">
+              {saveError}
+            </p>
+          ) : null}
+          {saveMessage ? (
+            <p className="hint" role="status">
+              {saveMessage}
+            </p>
+          ) : null}
+          <p className="hint">{t('menus.localNote')}</p>
         </section>
       ) : null}
 

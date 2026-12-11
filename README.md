@@ -22,6 +22,8 @@ A menu rarely states portion weights, sauces or added sugar. SokeriMenu makes th
 - **Comparison** — up to four dishes side by side, per serving or per 100 g, with neutral sorting by carbohydrate, protein, energy or fibre. Nothing is ranked as medically safer.
 - **Meal view** — combine up to eight dishes into one carbohydrate range and one confidence. Missing values are never counted as zero, and every dish stays visible.
 - **Food library** — saved dishes, restaurant names, notes, tags, favourites, reuse and corrections. JSON and CSV export, JSON import, per-record and full deletion.
+- **Saved menus** — keep the recognised text of a restaurant menu on this device, reopen it to rebuild the same dishes without another OCR pass, and delete it per record.
+- **Question card** — a printable English or Turkish card of seven questions a menu rarely answers, with the reason each one matters.
 - **Custom foods** — add your own per-100 g values with a source name, URL and date. They appear in the ingredient search.
 - **Printable summary** — print an analysis or a meal with its ranges, confidence and assumptions.
 - **Plate handoff** — download the meal's carbohydrate range as a small JSON file for SokeriPlate. The range stays a range and nothing is uploaded.
@@ -139,7 +141,7 @@ Notes:
 ## Privacy architecture
 
 - **No account and no backend.** There is nothing to sign in to.
-- **IndexedDB** stores saved dishes and analysis history.
+- **IndexedDB** stores saved dishes, analysis history and saved menu text.
 - **LocalStorage** stores preferences, the current draft and comparison IDs.
 - **No analytics, advertising or tracking.** No third-party fonts.
 - **Local processing first.** Image compression, cropping, PDF text extraction, OCR, parsing and all calculations run in the browser.
