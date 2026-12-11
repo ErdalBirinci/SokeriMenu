@@ -23,6 +23,7 @@ A menu rarely states portion weights, sauces or added sugar. SokeriMenu makes th
 - **Food library** — saved dishes, restaurant names, notes, tags, favourites, reuse and corrections. JSON and CSV export, JSON import, per-record and full deletion.
 - **Custom foods** — add your own per-100 g values with a source name, URL and date. They appear in the ingredient search.
 - **Printable summary** — print an analysis or a meal with its ranges, confidence and assumptions.
+- **Plate handoff** — download the meal's carbohydrate range as a small JSON file for SokeriPlate. The range stays a range and nothing is uploaded.
 - **Ingredient intelligence** — reference values plus common restaurant uses, hidden carbohydrate notes and explicit allergen labels.
 - **Local assistant** — answers about the current dish from local rules. External AI answers are optional, text-only and require a fresh consent for every request.
 - **Privacy controls** — no account, no server, no analytics, no trackers. API keys live in memory only.
