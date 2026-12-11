@@ -48,6 +48,8 @@ export const en = {
   'disclaimer.full':
     'SokeriMenu provides educational food information and approximate nutritional estimates. It is not a medical device, diagnostic tool, insulin calculator, or substitute for professional medical advice. Nutritional values may differ from actual restaurant recipes and portion sizes. Always verify important food information when accuracy matters.',
   'privacy.localOnly': 'Your records stay in this browser. No account, no server, no analytics.',
+  'footer.about': 'About',
+  'footer.privacy': 'Privacy',
   'footer.portfolio': 'Sokeri Labs portfolio',
   'footer.source': 'Source code',
 

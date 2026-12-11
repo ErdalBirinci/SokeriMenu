@@ -299,6 +299,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <a href="https://erdalbirinci.github.io/SokeriLabs/" target="_blank" rel="noreferrer noopener">
               {t('footer.portfolio')}
             </a>
+            <a href="./landing.html">{t('footer.about')}</a>
+            <a
+              href="https://github.com/ErdalBirinci/SokeriMenu/blob/main/PRIVACY.md"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {t('footer.privacy')}
+            </a>
             <a href="https://github.com/erdalbirinci/SokeriMenu" target="_blank" rel="noreferrer noopener">
               {t('footer.source')}
             </a>
