@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import type { Range } from '../types';
 import { useApp } from '../context/AppContext';
 import { analyseDish } from '../engines/analysisEngine';
@@ -7,6 +7,7 @@ import { scaleRangeToWeight } from '../engines/nutritionEngine';
 import { Modal } from '../components/common/Modal';
 import { ConfidenceBadge } from '../components/common/ConfidenceBadge';
 import { Button } from '../components/common/Button';
+import { decodeComparison, encodeComparison, MAX_SHARE_URL } from '../services/compare/share';
 
 type SortKey = 'none' | 'carb' | 'protein' | 'energy' | 'fiber';
 type Basis = 'serving' | '100g';
@@ -31,6 +32,11 @@ export function MealComparison() {
   const [sort, setSort] = useState<SortKey>('none');
   const [basis, setBasis] = useState<Basis>('serving');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const location = useLocation();
+  const shared = useMemo(
+    () => decodeComparison(new URLSearchParams(location.search).get('share')),
+    [location.search],
+  );
 
   const rows = useMemo(() => {
     const items = comparisonDishes.map((dish) => {
@@ -67,6 +73,70 @@ export function MealComparison() {
   const available = savedDishes.filter(
     (entry) => !comparisonDishes.some((dish) => dish.id === entry.dish.id),
   );
+
+  const copyShare = async () => {
+    const token = encodeComparison({
+      basis: 'serving',
+      dishes: rows.map(({ dish, result }) => ({
+        name: dish.name,
+        low: result.perServingRanges.carbohydrate.low,
+        high: result.perServingRanges.carbohydrate.high,
+        confidence: result.confidence,
+      })),
+    });
+    const url = `${window.location.origin}${window.location.pathname}#/compare?share=${token}`;
+    if (url.length > MAX_SHARE_URL) {
+      notify(t('compare.shareTooLong'), 'error');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      notify(t('compare.shareCopied'), 'success');
+    } catch {
+      notify(t('compare.shareFailed'), 'error');
+    }
+  };
+
+  if (shared) {
+    return (
+      <div className="page stack-lg">
+        <header className="page-head">
+          <p className="eyebrow">{t('nav.compare')}</p>
+          <h1>{t('compare.sharedTitle')}</h1>
+        </header>
+        <div className="panel share-banner">
+          <p>{t('compare.sharedBanner')}</p>
+          <Link to="/compare">{t('compare.sharedOpen')}</Link>
+        </div>
+        <section className="panel compare-panel">
+          <div className="table-scroll">
+            <table className="compare-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('compare.pick')}</th>
+                  <th scope="col">{t('compare.carb')}</th>
+                  <th scope="col">{t('confidence.label')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shared.dishes.map((dish) => (
+                  <tr key={`${dish.name}-${dish.low}-${dish.high}`}>
+                    <th scope="row">{dish.name}</th>
+                    <td>{cell({ low: dish.low, high: dish.high }, 'g')}</td>
+                    <td>
+                      <ConfidenceBadge confidence={dish.confidence} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="compare-note">{shared.basis === '100g' ? t('compare.basisNote') : t('compare.note')}</p>
+          <p className="compare-note">{t('compare.sharedNote')}</p>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="page stack-lg">
@@ -113,6 +183,11 @@ export function MealComparison() {
           <Button variant="primary" onClick={() => setPickerOpen(true)}>
             {t('compare.fromLibrary')}
           </Button>
+          {rows.length > 0 ? (
+            <Button variant="secondary" onClick={() => void copyShare()}>
+              {t('compare.share')}
+            </Button>
+          ) : null}
           {rows.length > 0 ? (
             <Button variant="ghost" onClick={clearComparison}>
               {t('common.reset')}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { AnalysisView } from '../components/analysis/AnalysisView';
 import { DishEditor } from '../components/analysis/DishEditor';
+import { OutcomeNote } from '../components/analysis/OutcomeNote';
 
 export function AnalysisResults() {
   const { t, currentDish, setCurrentDish } = useApp();
@@ -40,6 +41,7 @@ export function AnalysisResults() {
         onDishChange={setCurrentDish}
         onEdit={() => setEditorOpen(true)}
       />
+      <OutcomeNote dish={currentDish} />
       <DishEditor
         open={editorOpen}
         dish={currentDish}

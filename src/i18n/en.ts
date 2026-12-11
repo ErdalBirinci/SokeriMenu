@@ -459,6 +459,28 @@ export const en = {
   'compare.basisServing': 'Per serving',
   'compare.basis100g': 'Per 100 g',
   'compare.basisNote': 'Per 100 g needs a known portion weight. Dishes without one show no value.',
+
+  'outcome.title': 'How did this compare?',
+  'outcome.subtitle': 'Keep a private note about this dish. It stays in this browser.',
+  'outcome.more': 'More carbohydrate than estimated',
+  'outcome.about': 'About the same',
+  'outcome.less': 'Less carbohydrate than estimated',
+  'outcome.note': 'Optional note',
+  'outcome.notePlaceholder': 'For example: the sauce tasted sweet and came with bread.',
+  'outcome.save': 'Save note',
+  'outcome.saved': 'Note saved on this device.',
+  'outcome.failed': 'The note could not be saved.',
+  'outcome.summary': 'Your last {count} notes: {more} said more carbohydrate, {about} about the same, {less} less.',
+  'outcome.caveat': 'This is your own memory, not a measured error rate and not dosing advice.',
+
+  'compare.share': 'Copy a link to this comparison',
+  'compare.shareCopied': 'Link copied. It carries only dish names, ranges and confidence.',
+  'compare.shareTooLong': 'This comparison is too long for a link. Remove a dish and try again.',
+  'compare.shareFailed': 'The link could not be copied.',
+  'compare.sharedTitle': 'Shared comparison',
+  'compare.sharedBanner': 'Someone shared this read-only comparison with you. It carries no photos and no notes.',
+  'compare.sharedOpen': 'Open your own comparison',
+  'compare.sharedNote': 'Estimates only. Not medical advice, not a dosing tool.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
