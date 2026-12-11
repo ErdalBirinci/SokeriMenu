@@ -4,6 +4,8 @@ import { analyseDish } from './analysisEngine';
 export interface MealItem {
   dish: Dish;
   analysis: AnalysisResult;
+  /** How many servings of this dish the meal contains. */
+  count: number;
 }
 
 export interface MealSummary {
@@ -33,19 +35,24 @@ function worst(first: Confidence | null, next: Confidence): Confidence {
 export function summariseMeal(
   dishes: Dish[],
   options: { carbDisplay?: 'total' | 'available' } = {},
+  counts: Record<string, number> = {},
 ): MealSummary {
-  const items = dishes.map((dish) => ({ dish, analysis: analyseDish(dish, options) }));
+  const items = dishes.map((dish) => ({
+    dish,
+    analysis: analyseDish(dish, options),
+    count: Math.max(1, Math.round(counts[dish.id] ?? 1)),
+  }));
   let low: number | null = null;
   let high: number | null = null;
   let knownCount = 0;
   let confidence: Confidence | null = null;
 
-  for (const { analysis } of items) {
+  for (const { analysis, count } of items) {
     const range = analysis.perServingRanges.carbohydrate;
     confidence = worst(confidence, analysis.confidence);
     if (range.low !== null || range.high !== null) knownCount += 1;
-    if (range.low !== null) low = (low ?? 0) + range.low;
-    if (range.high !== null) high = (high ?? 0) + range.high;
+    if (range.low !== null) low = (low ?? 0) + range.low * count;
+    if (range.high !== null) high = (high ?? 0) + range.high * count;
   }
 
   return {

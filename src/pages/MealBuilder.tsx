@@ -10,7 +10,23 @@ import { downloadFile } from '../services/storage/repository';
 import { buildHandoff, handoffFilename, serialiseHandoff } from '../services/handoff/handoff';
 
 const MEAL_KEY = 'sokerimenu.meal.v1';
+const COUNTS_KEY = 'sokerimenu.meal.counts.v1';
 const MAX_DISHES = 8;
+
+function loadCounts(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(COUNTS_KEY);
+    const data: unknown = raw ? JSON.parse(raw) : {};
+    if (!data || typeof data !== 'object') return {};
+    return Object.fromEntries(
+      Object.entries(data as Record<string, unknown>)
+        .filter(([, value]) => typeof value === 'number' && Number.isFinite(value))
+        .map(([id, value]) => [id, Math.min(9, Math.max(1, Math.round(value as number)))]),
+    );
+  } catch {
+    return {};
+  }
+}
 
 function loadMealIds(): string[] {
   try {
@@ -37,6 +53,7 @@ function rangeLabel(range: { low: number | null; high: number | null }): string 
 export function MealBuilder() {
   const { t, settings, savedDishes, history, currentDish, notify } = useApp();
   const [ids, setIds] = useState<string[]>(loadMealIds);
+  const [counts, setCounts] = useState<Record<string, number>>(loadCounts);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [handoffStatus, setHandoffStatus] = useState('');
@@ -48,6 +65,14 @@ export function MealBuilder() {
       /* storage can be full or blocked; the selection still works for this session */
     }
   }, [ids]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COUNTS_KEY, JSON.stringify(counts));
+    } catch {
+      /* the count still applies for this session */
+    }
+  }, [counts]);
 
   const dishes = useMemo(() => {
     const found: Dish[] = [];
@@ -62,9 +87,13 @@ export function MealBuilder() {
   }, [ids, savedDishes, history, currentDish]);
 
   const meal = useMemo(
-    () => summariseMeal(dishes, { carbDisplay: settings.carbDisplay }),
-    [dishes, settings.carbDisplay],
+    () => summariseMeal(dishes, { carbDisplay: settings.carbDisplay }, counts),
+    [dishes, settings.carbDisplay, counts],
   );
+
+  const setCount = (id: string, next: number) => {
+    setCounts((current) => ({ ...current, [id]: Math.min(9, Math.max(1, Math.round(next))) }));
+  };
 
   const addDish = (id: string) => {
     if (ids.includes(id)) return;
@@ -222,6 +251,23 @@ export function MealBuilder() {
                     </p>
                   </div>
                   <div className="meal-row-side">
+                    <div className="meal-count" role="group" aria-label={t('meal.servingsFor', { name: dish.name })}>
+                      <button
+                        type="button"
+                        onClick={() => setCount(dish.id, (counts[dish.id] ?? 1) - 1)}
+                        aria-label={t('meal.fewer')}
+                      >
+                        −
+                      </button>
+                      <span aria-live="polite">{counts[dish.id] ?? 1}</span>
+                      <button
+                        type="button"
+                        onClick={() => setCount(dish.id, (counts[dish.id] ?? 1) + 1)}
+                        aria-label={t('meal.more')}
+                      >
+                        +
+                      </button>
+                    </div>
                     <span className="saved-carbs">{rangeLabel(analysis.perServingRanges.carbohydrate)}</span>
                     <span className="muted">{t('results.perServing')}</span>
                   </div>

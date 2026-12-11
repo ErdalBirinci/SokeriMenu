@@ -3245,3 +3245,29 @@ textarea {
   font-weight: 600;
   cursor: pointer;
 }
+
+.meal-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.meal-count button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.meal-count span {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}

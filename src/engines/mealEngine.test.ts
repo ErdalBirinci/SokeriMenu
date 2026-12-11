@@ -61,6 +61,15 @@ const unknown: Dish = makeDish({
 });
 
 describe('mealEngine', () => {
+  it('multiplies a dish by its serving count', () => {
+    const single = summariseMeal([makeDish()]);
+    const doubled = summariseMeal([makeDish()], {}, { d1: 2 });
+
+    expect(doubled.items[0]?.count).toBe(2);
+    expect(doubled.carbRange.low).toBe((single.carbRange.low ?? 0) * 2);
+    expect(doubled.carbRange.high).toBe((single.carbRange.high ?? 0) * 2);
+  });
+
   it('sums one serving of each dish', () => {
     const meal = summariseMeal([makeDish(), estimated]);
     expect(meal.carbRange).toEqual({ low: 65, high: 86 });
