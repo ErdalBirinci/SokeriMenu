@@ -64,7 +64,7 @@ function loadScanDraft(): ScanDraft {
 }
 
 export function MenuScanner() {
-  const { t, settings, apiKey, setCurrentDish, recordHistory, notify } = useApp();
+  const { t, settings, apiKey, setCurrentDish, recordHistory, notify, addToComparison } = useApp();
   const navigate = useNavigate();
   const [draft] = useState(loadScanDraft);
   const [pages, setPages] = useState<MenuPage[]>([]);
@@ -78,6 +78,7 @@ export function MenuScanner() {
   const [consentOpen, setConsentOpen] = useState(false);
   const [savedMenuId, setSavedMenuId] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState('');
+  const [selected, setSelected] = useState<string[]>([]);
   const [saveError, setSaveError] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedMenu = searchParams.get('menu');
@@ -284,6 +285,47 @@ export function MenuScanner() {
     navigate('/results');
   };
 
+  const toggleSelected = (id: string) => {
+    setSelected((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  };
+
+  const compareSelected = () => {
+    const chosen = dishes.filter((dish) => selected.includes(dish.id));
+    const added = chosen.filter((dish) => addToComparison(dish.id)).length;
+    if (added === 0) {
+      notify(t('results.compareFull'), 'error');
+      return;
+    }
+    notify(t('scan.compareAdded', { count: added }), 'success');
+    navigate('/compare');
+  };
+
+  const addSelectedToMeal = () => {
+    const chosen = dishes.filter((dish) => selected.includes(dish.id));
+    if (chosen.length === 0) return;
+    let ids: string[] = [];
+    try {
+      const raw = localStorage.getItem('sokerimenu.meal.v1');
+      const data: unknown = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(data)) ids = data.filter((item): item is string => typeof item === 'string');
+    } catch {
+      ids = [];
+    }
+    const merged = [...new Set([...ids, ...chosen.map((dish) => dish.id)])];
+    if (merged.length > 8) {
+      notify(t('meal.limit'), 'info');
+      return;
+    }
+    try {
+      localStorage.setItem('sokerimenu.meal.v1', JSON.stringify(merged));
+    } catch {
+      /* the meal still opens for this session */
+    }
+    navigate('/meal');
+  };
+
   const loadDemo = () => {
     const demoDishes = createDemoDishes();
     setDishes([demoDishes[2]!]);
@@ -442,10 +484,35 @@ export function MenuScanner() {
               {t('questions.link')}
             </Link>
           </div>
+          {selected.length > 0 ? (
+            <div className="bulk-bar" role="region" aria-label={t('scan.selectedCount', { count: selected.length })}>
+              <strong>{t('scan.selectedCount', { count: selected.length })}</strong>
+              <div className="bulk-actions">
+                <Button variant="secondary" size="sm" onClick={compareSelected}>
+                  {t('scan.compareSelected')}
+                </Button>
+                <Button variant="primary" size="sm" onClick={addSelectedToMeal}>
+                  {t('scan.addSelectedToMeal')}
+                </Button>
+                <button type="button" className="link-btn" onClick={() => setSelected([])}>
+                  {t('scan.clearSelection')}
+                </button>
+              </div>
+            </div>
+          ) : null}
           <ul className="dish-list">
             {dishes.map((dish) => (
               <li key={dish.id} className="dish-row">
                 <div className="dish-row-main">
+                  <div className="dish-row-content">
+                  <label className="dish-check">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(dish.id)}
+                      onChange={() => toggleSelected(dish.id)}
+                      aria-label={t('scan.selectDish', { name: dish.name })}
+                    />
+                  </label>
                   <div>
                     <h3>{dish.name}</h3>
                     {dish.description ? <p className="dish-desc">{dish.description}</p> : null}
@@ -454,6 +521,7 @@ export function MenuScanner() {
                       {dish.price ? <span className="tag">{dish.price}</span> : null}
                       <span>{plural(t, 'count.ingredient', dish.ingredients.length)}</span>
                     </p>
+                  </div>
                   </div>
                   <div className="dish-row-actions">
                     <Button variant="ghost" size="sm" onClick={() => setEditing(dish)}>

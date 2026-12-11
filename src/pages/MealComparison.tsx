@@ -26,12 +26,31 @@ function cell(range: Range, unit: string): string {
   return `${range.low}–${range.high} ${unit}`;
 }
 
+/** A range drawn on a shared axis, with the number kept beside it. */
+function RangeCell({ range, max, unit }: { range: Range; max: number; unit: string }) {
+  if (range.low === null && range.high === null) return <span className="muted">—</span>;
+  const low = range.low ?? range.high ?? 0;
+  const high = range.high ?? range.low ?? 0;
+  return (
+    <div className="range-cell">
+      <span className="range-value">{cell(range, unit)}</span>
+      <span className="range-track" aria-hidden="true">
+        <span
+          className="range-fill"
+          style={{ left: `${(low / max) * 100}%`, width: `${Math.max(2, ((high - low) / max) * 100)}%` }}
+        />
+      </span>
+    </div>
+  );
+}
+
 export function MealComparison() {
   const { t, settings, comparisonDishes, addToComparison, removeFromComparison, clearComparison, savedDishes, currentDish, notify } =
     useApp();
   const [sort, setSort] = useState<SortKey>('none');
   const [basis, setBasis] = useState<Basis>('serving');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState('');
   const location = useLocation();
   const shared = useMemo(
     () => decodeComparison(new URLSearchParams(location.search).get('share')),
@@ -73,6 +92,17 @@ export function MealComparison() {
   const available = savedDishes.filter(
     (entry) => !comparisonDishes.some((dish) => dish.id === entry.dish.id),
   );
+  const pickerMatches = available.filter((entry) => {
+    const query = pickerQuery.trim().toLocaleLowerCase();
+    if (!query) return true;
+    return `${entry.dish.name} ${entry.dish.restaurant ?? ''}`.toLocaleLowerCase().includes(query);
+  });
+
+  const maxima = useMemo(() => {
+    const max = (key: 'carb' | 'protein' | 'fat' | 'fiber' | 'energy') =>
+      Math.max(1, ...rows.map(({ view }) => view[key].high ?? view[key].low ?? 0));
+    return { carb: max('carb'), protein: max('protein'), fat: max('fat'), fiber: max('fiber'), energy: max('energy') };
+  }, [rows]);
 
   const copyShare = async () => {
     const token = encodeComparison({
@@ -230,31 +260,41 @@ export function MealComparison() {
                 <tr>
                   <th scope="row">{t('compare.carb')}</th>
                   {rows.map(({ dish, view }) => (
-                    <td key={dish.id}>{cell(view.carb, 'g')}</td>
+                    <td key={dish.id}>
+                      <RangeCell range={view.carb} max={maxima.carb} unit="g" />
+                    </td>
                   ))}
                 </tr>
                 <tr>
                   <th scope="row">{t('results.protein')}</th>
                   {rows.map(({ dish, view }) => (
-                    <td key={dish.id}>{cell(view.protein, 'g')}</td>
+                    <td key={dish.id}>
+                      <RangeCell range={view.protein} max={maxima.protein} unit="g" />
+                    </td>
                   ))}
                 </tr>
                 <tr>
                   <th scope="row">{t('results.fat')}</th>
                   {rows.map(({ dish, view }) => (
-                    <td key={dish.id}>{cell(view.fat, 'g')}</td>
+                    <td key={dish.id}>
+                      <RangeCell range={view.fat} max={maxima.fat} unit="g" />
+                    </td>
                   ))}
                 </tr>
                 <tr>
                   <th scope="row">{t('results.fiber')}</th>
                   {rows.map(({ dish, view }) => (
-                    <td key={dish.id}>{cell(view.fiber, 'g')}</td>
+                    <td key={dish.id}>
+                      <RangeCell range={view.fiber} max={maxima.fiber} unit="g" />
+                    </td>
                   ))}
                 </tr>
                 <tr>
                   <th scope="row">{t('results.energy')}</th>
                   {rows.map(({ dish, view }) => (
-                    <td key={dish.id}>{cell(view.energy, 'kcal')}</td>
+                    <td key={dish.id}>
+                      <RangeCell range={view.energy} max={maxima.energy} unit="kcal" />
+                    </td>
                   ))}
                 </tr>
                 <tr>
@@ -286,6 +326,42 @@ export function MealComparison() {
               </tbody>
             </table>
           </div>
+          <div className="compare-cards">
+            {rows.map(({ dish, result, view }) => (
+              <article key={dish.id} className="compare-card">
+                <header>
+                  <h3>{dish.name}</h3>
+                  {dish.restaurant ? <p className="muted">{dish.restaurant}</p> : null}
+                  <ConfidenceBadge confidence={result.confidence} />
+                </header>
+                <dl>
+                  <div>
+                    <dt>{t('compare.carb')}</dt>
+                    <dd><RangeCell range={view.carb} max={maxima.carb} unit="g" /></dd>
+                  </div>
+                  <div>
+                    <dt>{t('results.protein')}</dt>
+                    <dd><RangeCell range={view.protein} max={maxima.protein} unit="g" /></dd>
+                  </div>
+                  <div>
+                    <dt>{t('results.fat')}</dt>
+                    <dd><RangeCell range={view.fat} max={maxima.fat} unit="g" /></dd>
+                  </div>
+                  <div>
+                    <dt>{t('results.fiber')}</dt>
+                    <dd><RangeCell range={view.fiber} max={maxima.fiber} unit="g" /></dd>
+                  </div>
+                  <div>
+                    <dt>{t('results.energy')}</dt>
+                    <dd><RangeCell range={view.energy} max={maxima.energy} unit="kcal" /></dd>
+                  </div>
+                </dl>
+                <button type="button" className="link-btn" onClick={() => removeFromComparison(dish.id)}>
+                  {t('compare.remove')}
+                </button>
+              </article>
+            ))}
+          </div>
           <p className="compare-note">{basis === '100g' ? t('compare.basisNote') : t('compare.note')}</p>
         </section>
       )}
@@ -294,8 +370,19 @@ export function MealComparison() {
         {available.length === 0 ? (
           <p className="muted">{t('library.empty')}</p>
         ) : (
-          <ul className="mini-list">
-            {available.map((entry) => (
+          <>
+            <label className="field">
+              <span>{t('library.search')}</span>
+              <input
+                type="search"
+                value={pickerQuery}
+                onChange={(event) => setPickerQuery(event.target.value)}
+                placeholder={t('library.search')}
+              />
+            </label>
+            {pickerMatches.length === 0 ? <p className="muted">{t('library.noResults')}</p> : null}
+            <ul className="mini-list">
+              {pickerMatches.map((entry) => (
               <li key={entry.id}>
                 <div className="mini-item mini-item-button">
                   <span>
@@ -317,9 +404,10 @@ export function MealComparison() {
                     {t('common.add')}
                   </Button>
                 </div>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </Modal>
     </div>
