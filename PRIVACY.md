@@ -62,7 +62,7 @@ Each external request shows a consent dialog first. Consent is not remembered be
 
 ## Your controls
 
-- **Export** — JSON backup of all dishes, history and settings; CSV of dishes.
+- **Export** — JSON backup of all dishes, history, settings, custom foods, saved menus and outcome notes; CSV of dishes.
 - **Import** — restore a JSON backup. Invalid records are skipped and reported.
 - **Delete a dish** — removes it from IndexedDB immediately.
 - **Delete a saved menu** — removes that menu's text and name from IndexedDB. Its dishes remain only if you saved them separately in the library.

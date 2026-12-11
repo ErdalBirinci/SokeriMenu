@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
-import { buildExportBundle, downloadFile } from '../../services/storage/repository';
+import { buildFullExportBundle, downloadFile } from '../../services/storage/repository';
 import { markBackupExported, shouldShowBackupReminder, snoozeBackupReminder } from '../../services/storage/backupReminder';
 
 const NAV_ITEMS: Array<{
@@ -56,12 +56,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
   }, []);
 
-  const exportBackup = () => {
-    downloadFile(
-      JSON.stringify(buildExportBundle(savedDishes, history, settings), null, 2),
-      'sokerimenu-backup.json',
-      'application/json',
-    );
+  const exportBackup = async () => {
+    const bundle = await buildFullExportBundle(savedDishes, history, settings);
+    downloadFile(JSON.stringify(bundle, null, 2), 'sokerimenu-backup.json', 'application/json');
     markBackupExported();
     setBackupDue(false);
     notify(t('backup.done'), 'success');
