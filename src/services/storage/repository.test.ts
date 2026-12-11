@@ -41,7 +41,7 @@ describe('backup of the saved menus and outcome notes', () => {
     expect(await loadAllOutcomes()).toHaveLength(0);
 
     const result = await importBundle(JSON.parse(text));
-    expect(result).toEqual({ dishes: 0, history: 0, menus: 1, outcomes: 3, skipped: 0 });
+    expect(result).toEqual({ dishes: 0, history: 0, menus: 1, outcomes: 3, failed: 0, skipped: 0 });
 
     const menus = await loadSavedMenus();
     expect(menus[0]?.restaurant).toBe('Backup Bistro');

@@ -92,14 +92,17 @@ export function Settings() {
       const data: unknown = JSON.parse(await file.text());
       const result = await importBundle(data);
       await refresh();
+      const counts = {
+        dishes: result.dishes,
+        history: result.history,
+        menus: result.menus,
+        outcomes: result.outcomes,
+      };
       notify(
-        t('library.imported', {
-          dishes: result.dishes,
-          history: result.history,
-          menus: result.menus,
-          outcomes: result.outcomes,
-        }),
-        'success',
+        result.failed > 0
+          ? t('library.importPartial', { ...counts, failed: result.failed })
+          : t('library.imported', counts),
+        result.failed > 0 ? 'error' : 'success',
       );
     } catch {
       notify(t('error.import'), 'error');
