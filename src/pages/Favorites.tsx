@@ -9,6 +9,7 @@ import {
   buildFullExportBundle,
   downloadFile,
   importBundle,
+  saveDish,
   toCsv,
 } from '../services/storage/repository';
 import { formatDate } from '../utils/id';
@@ -199,7 +200,23 @@ export function Favorites() {
                     variant="ghost"
                     size="sm"
                     onClick={() => {
-                      if (window.confirm(t('library.deleteConfirm'))) void deleteSavedDish(entry.id);
+                      const restore = entry;
+                      void (async () => {
+                        await deleteSavedDish(entry.id);
+                        notify(t('library.deleted', { name: entry.dish.name }), 'info', {
+                          label: t('common.undo'),
+                          onClick: () => {
+                            void saveDish(restore).then(async (ok) => {
+                              if (!ok) {
+                                notify(t('error.storage'), 'error');
+                                return;
+                              }
+                              await refresh();
+                              notify(t('library.restored'), 'success');
+                            });
+                          },
+                        });
+                      })();
                     }}
                   >
                     {t('library.delete')}
