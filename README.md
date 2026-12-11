@@ -220,6 +220,7 @@ Calculation code is independent of React and of any AI provider. AI identifies a
 
 - 56 unit tests cover nutrient maths, carbohydrate ranges, portion scaling, ingredient aggregation, confidence classification, unit conversions, menu parsing, AI response validation, carbohydrate conventions, meal totals, custom-food allergens and assistant safety.
 - 11 Playwright tests cover manual entry, portion scaling, saving and reload, comparison, the meal view, menu text parsing, OCR from a generated menu image, PDF text extraction, custom foods, local assistant answers, JSON backup export/import, full data deletion and offline navigation.
+- Pull requests run the type check, lint, unit tests and a production build in GitHub Actions.
 - OCR uses the worker, core and English language file in `public/ocr`. The browser caches them after the first preparation or scan, and Settings can prepare them for offline use. No image or text leaves the device.
 
 Regenerate README screenshots from a running preview:
