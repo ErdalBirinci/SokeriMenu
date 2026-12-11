@@ -34,7 +34,7 @@ A menu rarely states portion weights, sauces or added sugar. SokeriMenu makes th
 - **Privacy controls** — no account, no server, no analytics, no trackers. API keys live in memory only.
 - **English interface** — clear, plain English throughout. Metric units by default; imperial display optional.
 - **PWA and offline** — installable, with an offline shell, local text recognition files and a notice when a new version is ready. Local records stay available offline.
-- **Data safety** — a local backup reminder after a few days without an export.
+- **Data safety** — a local backup reminder after a few days without an export. The JSON backup carries saved dishes, history, custom foods, the saved-menu shelf and the outcome notes.
 
 ![Analysis view](docs/screenshots/analysis.png)
 

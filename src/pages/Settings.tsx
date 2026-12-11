@@ -3,7 +3,7 @@ import type { AiProviderConfig, Settings as SettingsType } from '../types';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/common/Button';
 import {
-  buildExportBundle,
+  buildFullExportBundle,
   downloadFile,
   importBundle,
   toCsv,
@@ -44,12 +44,9 @@ export function Settings() {
     updateSettings({ ai: { ...settings.ai, ...patch } });
   };
 
-  const exportJson = () => {
-    downloadFile(
-      JSON.stringify(buildExportBundle(savedDishes, history, settings), null, 2),
-      'sokerimenu-backup.json',
-      'application/json',
-    );
+  const exportJson = async () => {
+    const bundle = await buildFullExportBundle(savedDishes, history, settings);
+    downloadFile(JSON.stringify(bundle, null, 2), 'sokerimenu-backup.json', 'application/json');
     markBackupExported();
   };
 
@@ -95,7 +92,15 @@ export function Settings() {
       const data: unknown = JSON.parse(await file.text());
       const result = await importBundle(data);
       await refresh();
-      notify(t('library.imported', { dishes: result.dishes, history: result.history }), 'success');
+      notify(
+        t('library.imported', {
+          dishes: result.dishes,
+          history: result.history,
+          menus: result.menus,
+          outcomes: result.outcomes,
+        }),
+        'success',
+      );
     } catch {
       notify(t('error.import'), 'error');
     }

@@ -6,7 +6,7 @@ import { plural } from '../i18n';
 import { ConfidenceBadge } from '../components/common/ConfidenceBadge';
 import { Button } from '../components/common/Button';
 import {
-  buildExportBundle,
+  buildFullExportBundle,
   downloadFile,
   importBundle,
   toCsv,
@@ -62,8 +62,8 @@ export function Favorites() {
     navigate('/results');
   };
 
-  const exportJson = () => {
-    const bundle = buildExportBundle(savedDishes, history, settings);
+  const exportJson = async () => {
+    const bundle = await buildFullExportBundle(savedDishes, history, settings);
     downloadFile(JSON.stringify(bundle, null, 2), 'sokerimenu-backup.json', 'application/json');
     markBackupExported();
   };
@@ -78,7 +78,15 @@ export function Favorites() {
       const data: unknown = JSON.parse(text);
       const result = await importBundle(data);
       await refresh();
-      notify(t('library.imported', { dishes: result.dishes, history: result.history }), 'success');
+      notify(
+        t('library.imported', {
+          dishes: result.dishes,
+          history: result.history,
+          menus: result.menus,
+          outcomes: result.outcomes,
+        }),
+        'success',
+      );
     } catch {
       notify(t('library.importError'), 'error');
     }

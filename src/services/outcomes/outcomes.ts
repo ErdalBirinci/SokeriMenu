@@ -48,6 +48,11 @@ export function summariseOutcomes(records: OutcomeRecord[]): OutcomeSummary | nu
   };
 }
 
+export async function loadAllOutcomes(): Promise<OutcomeRecord[]> {
+  const all = await getAll<OutcomeRecord>('outcomes');
+  return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export async function loadOutcomes(dishName: string): Promise<OutcomeRecord[]> {
   const key = dishKey(dishName);
   if (!key) return [];

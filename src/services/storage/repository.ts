@@ -1,10 +1,14 @@
-import type { Dish, HistoryEntry, SavedDish, SavedMenu, Settings } from '../../types';
+import type { Dish, HistoryEntry, OutcomeRecord, SavedDish, SavedMenu, Settings } from '../../types';
 import { analyseDish } from '../../engines/analysisEngine';
 import { createId, nowIso } from '../../utils/id';
 import { importCustomFoods, loadCustomFoods, type CustomFood } from '../food/customFoods';
 import { clearStore, deleteRecord, getAll, putRecord, clearDatabase } from './db';
 
-const EXPORT_SCHEMA_VERSION = 1;
+/**
+ * 2 adds the saved-menu shelf and the outcome notes. A schema 1 file still
+ * imports; an older app refuses this file instead of dropping the new stores.
+ */
+const EXPORT_SCHEMA_VERSION = 2;
 
 interface ExportBundle {
   app: 'SokeriMenu';
@@ -14,6 +18,8 @@ interface ExportBundle {
   dishes: SavedDish[];
   history: HistoryEntry[];
   foods?: CustomFood[];
+  menus?: SavedMenu[];
+  outcomes?: OutcomeRecord[];
 }
 
 export async function loadSavedDishes(): Promise<SavedDish[]> {
@@ -78,6 +84,8 @@ export function buildExportBundle(
   history: HistoryEntry[],
   settings?: Settings,
   foods: CustomFood[] = loadCustomFoods(),
+  menus: SavedMenu[] = [],
+  outcomes: OutcomeRecord[] = [],
 ): ExportBundle {
   return {
     app: 'SokeriMenu',
@@ -87,7 +95,22 @@ export function buildExportBundle(
     dishes,
     history,
     foods,
+    menus,
+    outcomes,
   };
+}
+
+/** Read every local store the backup covers, then build the bundle. */
+export async function buildFullExportBundle(
+  dishes: SavedDish[],
+  history: HistoryEntry[],
+  settings?: Settings,
+): Promise<ExportBundle> {
+  const [menus, outcomes] = await Promise.all([
+    loadSavedMenus(),
+    getAll<OutcomeRecord>('outcomes'),
+  ]);
+  return buildExportBundle(dishes, history, settings, loadCustomFoods(), menus, outcomes);
 }
 
 function isSavedDish(value: unknown): value is SavedDish {
@@ -109,9 +132,39 @@ function isHistoryEntry(value: unknown): value is HistoryEntry {
   return typeof item.id === 'string' && typeof item.dish === 'object' && item.dish !== null;
 }
 
+function isSavedMenu(value: unknown): value is SavedMenu {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Partial<SavedMenu>;
+  return (
+    typeof item.id === 'string' &&
+    typeof item.restaurant === 'string' &&
+    typeof item.menuText === 'string' &&
+    typeof item.itemCount === 'number' &&
+    Number.isFinite(item.itemCount) &&
+    Array.isArray(item.sections) &&
+    typeof item.createdAt === 'string' &&
+    typeof item.updatedAt === 'string'
+  );
+}
+
+function isOutcomeRecord(value: unknown): value is OutcomeRecord {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Partial<OutcomeRecord>;
+  return (
+    typeof item.id === 'string' &&
+    typeof item.dishKey === 'string' &&
+    typeof item.dishName === 'string' &&
+    (item.direction === 'more' || item.direction === 'about' || item.direction === 'less') &&
+    typeof item.note === 'string' &&
+    typeof item.createdAt === 'string'
+  );
+}
+
 interface ImportResult {
   dishes: number;
   history: number;
+  menus: number;
+  outcomes: number;
   skipped: number;
 }
 
@@ -148,8 +201,34 @@ export async function importBundle(raw: unknown, replace = false): Promise<Impor
       skipped += 1;
     }
   }
+  const menus = Array.isArray(bundle.menus) ? bundle.menus : [];
+  let savedMenus = 0;
+  for (const item of menus) {
+    if (isSavedMenu(item)) {
+      await putRecord('menus', item);
+      savedMenus += 1;
+    } else {
+      skipped += 1;
+    }
+  }
+  const outcomes = Array.isArray(bundle.outcomes) ? bundle.outcomes : [];
+  let savedOutcomes = 0;
+  for (const item of outcomes) {
+    if (isOutcomeRecord(item)) {
+      await putRecord('outcomes', item);
+      savedOutcomes += 1;
+    } else {
+      skipped += 1;
+    }
+  }
   importCustomFoods(bundle.foods);
-  return { dishes: saved, history: savedHistory, skipped };
+  return {
+    dishes: saved,
+    history: savedHistory,
+    menus: savedMenus,
+    outcomes: savedOutcomes,
+    skipped,
+  };
 }
 
 export function toCsv(dishes: SavedDish[]): string {
