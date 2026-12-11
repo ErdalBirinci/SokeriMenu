@@ -40,6 +40,7 @@ interface Toast {
   id: string;
   message: string;
   kind: ToastKind;
+  action?: { label: string; onClick: () => void };
 }
 
 interface AppContextValue {
@@ -63,7 +64,7 @@ interface AppContextValue {
   clearApiKey: () => void;
   storagePersistent: boolean | null;
   toasts: Toast[];
-  notify: (message: string, kind?: ToastKind) => void;
+  notify: (message: string, kind?: ToastKind, action?: { label: string; onClick: () => void }) => void;
   dismissToast: (id: string) => void;
   saveToLibrary: (dish: Dish, options?: { favorite?: boolean; notes?: string; tags?: string[] }) => Promise<SavedDish | null>;
   updateSavedDish: (id: string, patch: Partial<SavedDish>) => Promise<boolean>;
@@ -131,14 +132,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setPreferences((current) => ({ ...current, settings: { ...current.settings, ...patch } }));
   }, []);
 
-  const notify = useCallback((message: string, kind: ToastKind = 'info') => {
-    const toast: Toast = { id: createId('toast'), message, kind };
-    setToasts((current) => [...current, toast]);
-    const timer = window.setTimeout(() => {
-      setToasts((current) => current.filter((item) => item.id !== toast.id));
-    }, 4000);
-    timers.current.push(timer);
-  }, []);
+  const notify = useCallback(
+    (message: string, kind: ToastKind = 'info', action?: { label: string; onClick: () => void }) => {
+      const toast: Toast = { id: createId('toast'), message, kind, action };
+      setToasts((current) => [...current, toast]);
+      const timer = window.setTimeout(() => {
+        setToasts((current) => current.filter((item) => item.id !== toast.id));
+      }, action ? 7000 : 4000);
+      timers.current.push(timer);
+    },
+    [],
+  );
 
   const dismissToast = useCallback((id: string) => {
     setToasts((current) => current.filter((item) => item.id !== id));

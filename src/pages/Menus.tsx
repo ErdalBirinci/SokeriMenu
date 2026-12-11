@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { SavedMenu } from '../types';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/common/Button';
-import { loadSavedMenus, removeSavedMenu } from '../services/storage/repository';
+import { loadSavedMenus, removeSavedMenu, saveSavedMenu } from '../services/storage/repository';
 import { plural } from '../i18n';
 
 function savedOn(value: string): string {
@@ -28,10 +28,21 @@ export function Menus() {
   }, [refresh]);
 
   const remove = async (menu: SavedMenu) => {
-    if (!window.confirm(t('menus.confirmDelete'))) return;
     await removeSavedMenu(menu.id);
     await refresh();
-    notify(t('menus.deleted'), 'success');
+    notify(t('menus.deleted'), 'info', {
+      label: t('common.undo'),
+      onClick: () => {
+        void saveSavedMenu(menu).then(async (ok) => {
+          if (!ok) {
+            notify(t('error.storage'), 'error');
+            return;
+          }
+          await refresh();
+          notify(t('menus.restored'), 'success');
+        });
+      },
+    });
   };
 
   return (

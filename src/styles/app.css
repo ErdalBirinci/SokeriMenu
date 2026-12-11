@@ -3233,3 +3233,15 @@ textarea {
     font-size: 0.82rem;
   }
 }
+
+.toast-action {
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
