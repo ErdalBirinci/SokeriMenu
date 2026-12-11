@@ -112,6 +112,11 @@ export function AnalysisView({ dish, onDishChange, onEdit }: Props) {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              {onEdit ? (
+                <Button variant="secondary" size="sm" onClick={onEdit}>
+                  {t('results.fillMissing')}
+                </Button>
+              ) : null}
             </div>
           ) : null}
           {analysis.warnings.length > 0 ? (
