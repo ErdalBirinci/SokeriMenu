@@ -38,7 +38,7 @@ Local OCR uses tesseract.js with files served from the same origin as the app:
 
 - the Tesseract worker,
 - the Tesseract WebAssembly core,
-- the English text-recognition data.
+- the text-recognition data for the language you choose (English or Turkish).
 
 These files contain no menu text and no user image. OCR itself runs on your device. The browser caches the files, and Settings can prepare them for offline use. If they cannot load, OCR is unavailable but manual entry, calculations, the library and the assistant continue to work.
 
