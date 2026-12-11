@@ -28,9 +28,53 @@ const NAV_ITEMS: Array<{
   { to: '/assistant', key: 'nav.assistant' },
 ];
 
+const BOTTOM_ITEMS = [
+  { to: '/scan', key: 'nav.scan' as const, icon: 'scan' },
+  { to: '/photo', key: 'nav.photo' as const, icon: 'photo' },
+  { to: '/manual', key: 'nav.manual' as const, icon: 'manual' },
+  { to: '/meal', key: 'nav.meal' as const, icon: 'meal' },
+];
+
+function BottomIcon({ name }: { name: string }) {
+  if (name === 'scan') {
+    return (
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" strokeLinecap="round" />
+        <path d="M7 12h10" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (name === 'photo') {
+    return (
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <rect x="3" y="6" width="18" height="14" rx="2" />
+        <circle cx="12" cy="13" r="3.4" />
+        <path d="M8 6l1.4-2h5.2L16 6" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (name === 'manual') {
+    return (
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Z" strokeLinejoin="round" />
+        <path d="M13.5 6.5l4 4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+      <path d="M4 11h16a8 8 0 0 1-16 0Z" strokeLinejoin="round" />
+      <path d="M9 7c0-1.4 1-2 1-3M13 7c0-1.4 1-2 1-3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { t, toasts, dismissToast, storagePersistent, savedDishes, history, settings, notify } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+  );
   const [online, setOnline] = useState(() => navigator.onLine);
   const [updateReady, setUpdateReady] = useState(false);
   const [backupDue, setBackupDue] = useState(false);
@@ -40,6 +84,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     setMenuOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('sokerimenu.theme', theme);
+    } catch {
+      /* the theme still applies for this session */
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    meta?.setAttribute('content', theme === 'dark' ? '#141715' : '#f6f4ee');
+  }, [theme]);
 
   useEffect(() => {
     const hasData = savedDishes.length > 0 || history.length > 0;
@@ -112,6 +167,24 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="header-tools">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={theme === 'dark' ? t('theme.toLight') : t('theme.toDark')}
+              title={theme === 'dark' ? t('theme.toLight') : t('theme.toDark')}
+              onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+            >
+              {theme === 'dark' ? (
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4" strokeLinecap="round" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5Z" strokeLinejoin="round" />
+                </svg>
+              )}
+            </button>
             <Link to="/settings" className="icon-btn" aria-label={t('nav.settings')} title={t('nav.settings')}>
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7">
                 <circle cx="12" cy="12" r="3" />
@@ -199,6 +272,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main" className="container main-content">
         {children}
       </main>
+
+      <nav className="bottom-nav" aria-label={t('nav.primary')}>
+        {BOTTOM_ITEMS.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) => `bottom-nav-link${isActive ? ' nav-link-active' : ''}`}
+          >
+            <BottomIcon name={item.icon} />
+            <span>{t(item.key)}</span>
+          </NavLink>
+        ))}
+      </nav>
 
       <footer className="site-footer">
         <div className="container footer-inner">

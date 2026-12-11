@@ -9,7 +9,17 @@
       content="SokeriMenu helps people with type 1 diabetes read restaurant menus, estimate carbohydrates and compare dishes. Local-first and private."
     />
     <meta name="theme-color" content="#f6f4ee" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the saved theme before the first paint, so the screen does not flash.
+      try {
+        var saved = localStorage.getItem('sokerimenu.theme');
+        var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (error) {
+        /* the default light theme still works */
+      }
+    </script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
