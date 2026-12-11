@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AiProviderConfig, Settings as SettingsType } from '../types';
 import { useApp } from '../context/AppContext';
 import { Button } from '../components/common/Button';
@@ -32,8 +32,12 @@ export function Settings() {
   const [testState, setTestState] = useState<'idle' | 'testing' | 'ok' | 'fail'>('idle');
   const [testMessage, setTestMessage] = useState('');
   const [ocrState, setOcrState] = useState<'idle' | 'preparing' | 'ready'>(() =>
-    isOcrPrepared() ? 'ready' : 'idle',
+    isOcrPrepared(settings.ocrLanguage) ? 'ready' : 'idle',
   );
+
+  useEffect(() => {
+    setOcrState(isOcrPrepared(settings.ocrLanguage) ? 'ready' : 'idle');
+  }, [settings.ocrLanguage]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const patchAi = (patch: Partial<AiProviderConfig>) => {
@@ -52,7 +56,7 @@ export function Settings() {
   const prepareTextRecognition = async () => {
     setOcrState('preparing');
     try {
-      await prepareOcr();
+      await prepareOcr(settings.ocrLanguage);
       setOcrState('ready');
       notify(t('ocr.ready'), 'success');
     } catch {
@@ -227,6 +231,21 @@ export function Settings() {
       <section className="panel">
         <h2>{t('ocr.title')}</h2>
         <p className="muted">{t('ocr.text')}</p>
+        <div className="field-grid">
+          <label className="field">
+            <span>{t('ocr.language')}</span>
+            <select
+              value={settings.ocrLanguage}
+              onChange={(event) =>
+                updateSettings({ ocrLanguage: event.target.value as SettingsType['ocrLanguage'] })
+              }
+            >
+              <option value="eng">{t('ocr.english')}</option>
+              <option value="tur">{t('ocr.turkish')}</option>
+            </select>
+          </label>
+        </div>
+        <p className="hint">{t('ocr.languageNote')}</p>
         <p className="hint">{ocrState === 'ready' ? t('ocr.notNeeded') : t('ocr.notReady')}</p>
         <Button variant="secondary" onClick={() => void prepareTextRecognition()} disabled={ocrState === 'preparing'}>
           {ocrState === 'preparing' ? t('ocr.preparing') : t('ocr.prepare')}

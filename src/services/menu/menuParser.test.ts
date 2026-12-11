@@ -59,3 +59,48 @@ describe('menuParser', () => {
     expect(dish.restaurant).toBe('Trattoria Sole');
   });
 });
+
+const TURKISH_MENU = `
+  Meyhane Bahçe
+  BAŞLANGIÇLAR
+  Mercimek Çorbası 90 ₺
+  Humus – Nohut, tahin ve zeytinyağı 120 TL
+  ANA YEMEKLER
+  Adana Kebap 280 ₺
+  İskender 320,00 TL
+  TATLILAR
+  Baklava 140 ₺
+  İÇECEKLER
+  Türk Kahvesi 60 ₺
+`;
+
+describe('menuParser with a Turkish menu', () => {
+  it('recognises Turkish section headers', () => {
+    const parsed = parseMenuText(TURKISH_MENU);
+    expect(parsed.sections).toEqual(
+      expect.arrayContaining(['BAŞLANGIÇLAR', 'ANA YEMEKLER', 'TATLILAR', 'İÇECEKLER']),
+    );
+  });
+
+  it('reads dishes and Turkish lira prices without translating names', () => {
+    const parsed = parseMenuText(TURKISH_MENU);
+    const byName = new Map(parsed.items.map((item) => [item.name, item]));
+
+    expect(byName.get('Mercimek Çorbası')?.price).toBe('90');
+    expect(byName.get('Mercimek Çorbası')?.section).toBe('BAŞLANGIÇLAR');
+    expect(byName.get('Adana Kebap')?.price).toBe('280');
+    expect(byName.get('İskender')?.price).toBe('320,00');
+    expect(byName.get('Baklava')?.price).toBe('140');
+    expect(byName.get('Türk Kahvesi')?.price).toBe('60');
+  });
+
+  it('keeps the Turkish description and still asks for the missing weight', () => {
+    const parsed = parseMenuText(TURKISH_MENU);
+    const humus = parsed.items.find((item) => item.name === 'Humus');
+    expect(humus?.description).toContain('Nohut');
+    const dish = buildDishFromParsedItem(humus!, 'Meyhane Bahçe');
+    expect(dish.name).toBe('Humus');
+    expect(dish.portionGrams).toBeNull();
+    expect(dish.missingInformation.join(' ')).toContain('Portion weight');
+  });
+});
