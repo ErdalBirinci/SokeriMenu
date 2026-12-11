@@ -30,3 +30,14 @@ test('a menu can be saved, reopened from the shelf and deleted', async ({ page }
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('No saved menus yet.')).toBeVisible();
 });
+
+test('the question card switches language and prints', async ({ page }) => {
+  await page.goto('/#/questions');
+  await expect(page.getByRole('heading', { name: 'What the menu does not say', level: 1 })).toBeVisible();
+  await expect(page.getByText('How much does one portion weigh?')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Print this card' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Türkçe' }).click();
+  await expect(page.getByText('Bir porsiyon kaç gram?')).toBeVisible();
+  await expect(page.getByText('An educational aid, not medical advice.')).toBeVisible();
+});

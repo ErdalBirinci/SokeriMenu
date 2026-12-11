@@ -438,6 +438,9 @@ export function MenuScanner() {
               <h2>{t('scan.resultsTitle')}</h2>
               <p className="muted">{plural(t, 'scan.resultsHint', dishes.length)}</p>
             </div>
+            <Link className="link-inline" to="/questions">
+              {t('questions.link')}
+            </Link>
           </div>
           <ul className="dish-list">
             {dishes.map((dish) => (

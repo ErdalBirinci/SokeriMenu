@@ -132,6 +132,15 @@ export const en = {
   'menus.dishCount.one': '{count} dish',
   'menus.dishCount.other': '{count} dishes',
 
+  'questions.link': 'What the menu does not say',
+  'questions.title': 'What the menu does not say',
+  'questions.subtitle':
+    'Seven questions to ask before you order. A menu rarely answers them on its own.',
+  'questions.print': 'Print this card',
+  'questions.langLabel': 'Card language',
+  'questions.english': 'English',
+  'questions.turkish': 'Türkçe',
+  'questions.footer': 'An educational aid, not medical advice. Ask the staff; they know the kitchen.',
 
   'photo.title': 'Food photo analyser',
   'photo.subtitle': 'A photo gives a range, never a measurement. Add a note to improve it.',
