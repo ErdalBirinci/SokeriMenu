@@ -11,6 +11,8 @@ export const en = {
   'nav.library': 'Library',
   'nav.menus': 'Saved menus',
   'nav.history': 'History',
+  'theme.toDark': 'Switch to dark theme',
+  'theme.toLight': 'Switch to light theme',
   'nav.settings': 'Settings',
   'nav.assistant': 'Assistant',
   'nav.primary': 'Main navigation',
