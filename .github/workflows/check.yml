@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   check:
-    name: Type check, lint, test and build
+    name: Type check, lint, unit and browser tests, build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +34,15 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      - name: Install the Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+        env:
+          # The preview server in the test config serves from the root.
+          SITE_BASE: /
 
       - name: Production build
         run: npm run build
