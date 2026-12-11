@@ -2877,3 +2877,64 @@ textarea {
     display: none;
   }
 }
+
+/* A private note about a meal, and a comparison shared by link. */
+.outcome-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+.outcome-head h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+.outcome-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.outcome-choice {
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.outcome-choice:hover {
+  border-color: var(--green);
+}
+.outcome-choice:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.outcome-choice-active {
+  border-color: var(--green);
+  background: var(--green-50);
+  color: var(--green-deep);
+  font-weight: 600;
+}
+.outcome-field textarea {
+  width: 100%;
+  resize: vertical;
+}
+.outcome-summary {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  line-height: 1.5;
+}
+.share-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.share-banner p {
+  margin: 0;
+}

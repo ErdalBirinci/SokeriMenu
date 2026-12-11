@@ -183,3 +183,16 @@ export interface Preferences {
   comparisonIds: string[];
 }
 
+
+export type OutcomeDirection = 'more' | 'about' | 'less';
+
+/** A private note about how a meal compared with the estimate. */
+export interface OutcomeRecord {
+  id: string;
+  /** Normalised dish name, so a new analysis of the same dish finds it. */
+  dishKey: string;
+  dishName: string;
+  direction: OutcomeDirection;
+  note: string;
+  createdAt: string;
+}
