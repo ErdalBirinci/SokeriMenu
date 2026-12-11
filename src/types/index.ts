@@ -137,6 +137,18 @@ export interface SavedDish {
   updatedAt: string;
 }
 
+export interface SavedMenu {
+  id: string;
+  /** Restaurant or menu name the user typed when saving. */
+  restaurant: string;
+  /** The recognised or pasted menu text, kept so the dishes can be rebuilt without OCR. */
+  menuText: string;
+  itemCount: number;
+  sections: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface HistoryEntry {
   id: string;
   dish: Dish;

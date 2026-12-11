@@ -7,6 +7,7 @@ SokeriMenu is designed so that your food records do not leave your device unless
 | Data | Storage | Purpose |
 | --- | --- | --- |
 | Saved dishes, including restaurant, ingredients, estimates and your notes | IndexedDB (`sokerimenu`, stores `dishes` and `history`) | Food library and recent analyses |
+| Saved menu text, restaurant name and dish count | IndexedDB (`sokerimenu`, store `menus`) | Reopen a scanned menu without another OCR pass |
 | Last 50 analyses | IndexedDB (`history`) | History page |
 | Units, carbohydrate display, provider and model names | LocalStorage (`sokerimenu.preferences.v1`) | Preferences |
 | Current draft dish and comparison selection | LocalStorage (same key) | Preserve work if the tab closes |
@@ -63,6 +64,7 @@ Each external request shows a consent dialog first. Consent is not remembered be
 - **Export** — JSON backup of all dishes, history and settings; CSV of dishes.
 - **Import** — restore a JSON backup. Invalid records are skipped and reported.
 - **Delete a dish** — removes it from IndexedDB immediately.
+- **Delete a saved menu** — removes that menu's text and name from IndexedDB. Its dishes remain only if you saved them separately in the library.
 - **Delete history** — removes all history entries; saved dishes stay.
 - **Delete all app data** — clears IndexedDB records and local preferences from this browser.
 - **Clear AI key** — removes the key from memory.

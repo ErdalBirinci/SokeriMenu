@@ -6,16 +6,17 @@
  * UI must say so through `isPersistentStorageAvailable()`.
  */
 
-type StoreName = 'dishes' | 'history';
+type StoreName = 'dishes' | 'history' | 'menus';
 
 const DB_NAME = 'sokerimenu';
-const DB_VERSION = 1;
-const STORES: StoreName[] = ['dishes', 'history'];
+const DB_VERSION = 2;
+const STORES: StoreName[] = ['dishes', 'history', 'menus'];
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
 const memory: Record<StoreName, Map<string, unknown>> = {
   dishes: new Map(),
   history: new Map(),
+  menus: new Map(),
 };
 
 function indexedDbAvailable(): boolean {

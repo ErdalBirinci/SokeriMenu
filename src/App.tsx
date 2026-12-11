@@ -12,6 +12,7 @@ import { History } from './pages/History';
 import { Settings } from './pages/Settings';
 import { Assistant } from './pages/Assistant';
 import { Ingredients } from './pages/Ingredients';
+import { Menus } from './pages/Menus';
 
 export function App() {
   return (
@@ -25,6 +26,7 @@ export function App() {
         <Route path="/compare" element={<MealComparison />} />
         <Route path="/meal" element={<MealBuilder />} />
         <Route path="/library" element={<Favorites />} />
+        <Route path="/menus" element={<Menus />} />
         <Route path="/history" element={<History />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/assistant" element={<Assistant />} />

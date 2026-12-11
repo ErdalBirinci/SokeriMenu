@@ -2691,3 +2691,23 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* Saved menus */
+.link-inline {
+  font-size: 0.86rem;
+  font-weight: 560;
+  color: var(--green-700);
+}
+
+.saved-menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.saved-menu-actions .btn {
+  margin-left: auto;
+}
+

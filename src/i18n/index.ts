@@ -17,7 +17,7 @@ export function createTranslator(): Translate {
 }
 
 /** Plural-aware text for counted nouns. English uses one/other. */
-type PluralBase = 'count.ingredient' | 'count.dish' | 'scan.resultsHint' | 'library.count';
+type PluralBase = 'count.ingredient' | 'count.dish' | 'scan.resultsHint' | 'library.count' | 'menus.dishCount';
 
 export function plural(t: Translate, base: PluralBase, count: number): string {
   const suffix = count === 1 ? 'one' : 'other';

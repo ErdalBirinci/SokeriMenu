@@ -6,7 +6,16 @@ import { markBackupExported, shouldShowBackupReminder, snoozeBackupReminder } fr
 
 const NAV_ITEMS: Array<{
   to: string;
-  key: 'nav.dashboard' | 'nav.scan' | 'nav.photo' | 'nav.manual' | 'nav.compare' | 'nav.meal' | 'nav.library' | 'nav.assistant';
+  key:
+    | 'nav.dashboard'
+    | 'nav.scan'
+    | 'nav.photo'
+    | 'nav.manual'
+    | 'nav.compare'
+    | 'nav.meal'
+    | 'nav.library'
+    | 'nav.menus'
+    | 'nav.assistant';
 }> = [
   { to: '/', key: 'nav.dashboard' },
   { to: '/scan', key: 'nav.scan' },
@@ -15,6 +24,7 @@ const NAV_ITEMS: Array<{
   { to: '/compare', key: 'nav.compare' },
   { to: '/meal', key: 'nav.meal' },
   { to: '/library', key: 'nav.library' },
+  { to: '/menus', key: 'nav.menus' },
   { to: '/assistant', key: 'nav.assistant' },
 ];
 
