@@ -196,7 +196,7 @@ export function AnalysisView({ dish, onDishChange, onEdit }: Props) {
         </section>
       ) : null}
 
-      <div className="result-actions">
+      <div className="result-actions result-actions--sticky">
         <Button variant="primary" onClick={handleSave}>
           {t('results.save')}
         </Button>
