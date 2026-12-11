@@ -140,6 +140,7 @@ export function MenuScanner() {
       const text = await recogniseText(
         pages.map((page) => page.blob),
         setProgress,
+        settings.ocrLanguage,
       );
       if (!text.trim()) {
         setError(t('error.noText'));

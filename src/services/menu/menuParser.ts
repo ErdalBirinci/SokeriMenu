@@ -47,9 +47,26 @@ const SECTION_WORDS = [
   'vegetarian',
   'vegan',
   'gluten free',
+  // Turkish menu structure. Dish names are never translated.
+  'başlangıçlar',
+  'ara sıcaklar',
+  'ana yemekler',
+  'çorbalar',
+  'salatalar',
+  'tatlılar',
+  'içecekler',
+  'kahvaltı',
+  'mezeler',
+  'pilavlar',
+  'makarnalar',
+  'deniz ürünleri',
+  'et yemekleri',
+  'sıcak içecekler',
+  'soğuk içecekler',
+  'çocuk menüsü',
 ];
 
-const PRICE_PATTERN = /(?:€|\$|£)\s*(\d{1,4}(?:[.,]\d{1,2})?)|(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|\$|£|eur|euros?|dollars?|£)|\s(\d{1,3}[.,]\d{2})\s*$/i;
+const PRICE_PATTERN = /(?:€|\$|£|₺|TL|tl)\s*(\d{1,4}(?:[.,]\d{1,2})?)|(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|\$|£|₺|TL|tl|eur|euros?|dollars?)|\s(\d{1,3}[.,]\d{2})\s*$/i;
 
 const ALLERGEN_WORDS = [
   'gluten',
@@ -77,10 +94,10 @@ const ALLERGEN_WORDS = [
 
 function isSectionHeader(line: string): boolean {
   if (line.length > 48) return false;
-  const lower = line.toLocaleLowerCase();
-  const lettersOnly = line.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
+  const lower = line.toLocaleLowerCase('tr');
+  const lettersOnly = line.replace(/[^\p{L}]/gu, '');
   if (lettersOnly.length < 3) return false;
-  const upper = lettersOnly === lettersOnly.toLocaleUpperCase();
+  const upper = lettersOnly === lettersOnly.toLocaleUpperCase('tr');
   const known = SECTION_WORDS.some((word) => lower === word || lower.startsWith(`${word}:`));
   return known || (upper && line.split(/\s+/).length <= 6 && !/\d/.test(line) && !PRICE_PATTERN.test(line));
 }
@@ -144,7 +161,7 @@ export function parseMenuText(raw: string): ParsedMenu {
 
     // A short line without a price can still be a dish name in menus that list prices separately.
     if (!lastItem && line.length >= 3 && line.length <= 60 && items.length < 200) {
-      const looksLikeName = /^[A-ZÀ-ÖØ-Þ]/.test(line) && !/[.;]$/.test(line);
+      const looksLikeName = /^\p{Lu}/u.test(line) && !/[.;]$/.test(line);
       if (looksLikeName) {
         const item: ParsedMenuItem = {
           name: cleanName(line),
@@ -160,7 +177,7 @@ export function parseMenuText(raw: string): ParsedMenu {
     if (lastItem) {
       const wordCount = line.split(/\s+/).length;
       const looksLikeDescription =
-        /^[a-zà-öø-ÿ]/.test(line) || wordCount > 6 || /[.,;]$/.test(line) || line.length > 70;
+        /^\p{Ll}/u.test(line) || wordCount > 6 || /[.,;]$/.test(line) || line.length > 70;
       if (looksLikeDescription && line.length >= 8) {
         lastItem.description = `${lastItem.description} ${line}`.trim().slice(0, 600);
         continue;

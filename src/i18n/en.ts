@@ -397,6 +397,10 @@ export const en = {
 
   'ocr.title': 'Offline text recognition',
   'ocr.text': 'Menu photos are read on this device. Download the text files now so scanning also works without a network.',
+  'ocr.language': 'Text recognition language',
+  'ocr.languageNote': 'This changes text recognition only. Food values still come from the reference table.',
+  'ocr.english': 'English',
+  'ocr.turkish': 'Türkçe',
   'ocr.prepare': 'Prepare for offline use',
   'ocr.preparing': 'Preparing…',
   'ocr.ready': 'Text recognition is ready offline.',

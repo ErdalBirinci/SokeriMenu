@@ -15,6 +15,7 @@ A menu rarely states portion weights, sauces or added sugar. SokeriMenu makes th
 ## Features
 
 - **Menu scanner** — camera, multiple images or a PDF. Local OCR extracts text, then a deterministic parser finds sections, dishes, prices and descriptions. Scanned PDF pages are rendered locally and read by OCR.
+- **Turkish menu text recognition** — bundled Turkish OCR data and Turkish section headers such as Başlangıçlar and Ana Yemekler. The interface stays English and dish names are never translated.
 - **Food photo analyser** — optional external AI separates visible components and returns ranges. Every component can be corrected. Photos are never sent without confirmation.
 - **Manual entry** — search a local reference table, enter grams, servings and custom values. All arithmetic is deterministic and local.
 - **Portion adjuster** — half, standard, double, grams or a custom factor. Values recalculate immediately, with a note that proportional scaling is an assumption.
@@ -178,6 +179,7 @@ The app never calculates or suggests insulin doses, ratios, correction doses, bo
 
 - Reference values are approximate averages for typical foods, not restaurant-specific analysis.
 - OCR accuracy depends on photo quality, lighting and menu layout. Every extracted dish can be edited.
+- Turkish OCR reads the menu text. Food values still come from the English reference table, so a Turkish dish the table does not know stays marked as missing information.
 - Menu OCR needs the local text-recognition files. The app ships them and Settings can prepare them for offline use. Without them, OCR is unavailable, but manual entry works.
 - Photo analysis cannot reveal exact weight, hidden oils, sugar, recipe proportions or cooking methods. The UI says so next to the result.
 - External AI availability depends on the provider, your key, CORS and your connection.

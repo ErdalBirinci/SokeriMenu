@@ -160,6 +160,8 @@ export interface Settings {
   /** Which carbohydrate convention the interface shows first. */
   carbDisplay: 'total' | 'available';
   units: 'metric' | 'imperial';
+  /** Language of the local text recognition. The interface stays English. */
+  ocrLanguage: 'eng' | 'tur';
   ai: AiProviderConfig;
 }
 

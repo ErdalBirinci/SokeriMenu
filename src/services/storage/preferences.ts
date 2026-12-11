@@ -5,6 +5,7 @@ const KEY = 'sokerimenu.preferences.v1';
 const DEFAULT_SETTINGS: Settings = {
   carbDisplay: 'total',
   units: 'metric',
+  ocrLanguage: 'eng',
   ai: {
     provider: null,
     model: 'gpt-4o-mini',
@@ -27,6 +28,7 @@ function parsePreferences(raw: string | null): Preferences {
       settings: {
         carbDisplay: settings.carbDisplay === 'available' ? 'available' : 'total',
         units: settings.units === 'imperial' ? 'imperial' : 'metric',
+        ocrLanguage: settings.ocrLanguage === 'tur' ? 'tur' : 'eng',
         ai: {
           provider: ['openai', 'gemini', 'compatible'].includes(ai.provider as string)
             ? (ai.provider as Settings['ai']['provider'])
