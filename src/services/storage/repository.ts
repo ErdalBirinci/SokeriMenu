@@ -27,10 +27,10 @@ export async function loadSavedDishes(): Promise<SavedDish[]> {
   return all.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
 
-export async function saveDish(entry: SavedDish): Promise<SavedDish> {
+/** True only when the store accepted the write, so a quota failure is never shown as saved. */
+export async function saveDish(entry: SavedDish): Promise<boolean> {
   const stored: SavedDish = { ...entry, updatedAt: nowIso() };
-  await putRecord('dishes', stored);
-  return stored;
+  return putRecord('dishes', stored);
 }
 
 export async function removeSavedDish(id: string): Promise<void> {
@@ -165,6 +165,8 @@ interface ImportResult {
   history: number;
   menus: number;
   outcomes: number;
+  /** Records that were valid but the store refused to write. */
+  failed: number;
   skipped: number;
 }
 
@@ -184,41 +186,46 @@ export async function importBundle(raw: unknown, replace = false): Promise<Impor
   const history = Array.isArray(bundle.history) ? bundle.history : [];
   let saved = 0;
   let skipped = 0;
+  let failed = 0;
   for (const item of dishes) {
-    if (isSavedDish(item)) {
-      await putRecord('dishes', item);
+    if (!isSavedDish(item)) {
+      skipped += 1;
+    } else if (await putRecord('dishes', item)) {
       saved += 1;
     } else {
-      skipped += 1;
+      failed += 1;
     }
   }
   let savedHistory = 0;
   for (const item of history) {
-    if (isHistoryEntry(item)) {
-      await putRecord('history', item);
+    if (!isHistoryEntry(item)) {
+      skipped += 1;
+    } else if (await putRecord('history', item)) {
       savedHistory += 1;
     } else {
-      skipped += 1;
+      failed += 1;
     }
   }
   const menus = Array.isArray(bundle.menus) ? bundle.menus : [];
   let savedMenus = 0;
   for (const item of menus) {
-    if (isSavedMenu(item)) {
-      await putRecord('menus', item);
+    if (!isSavedMenu(item)) {
+      skipped += 1;
+    } else if (await putRecord('menus', item)) {
       savedMenus += 1;
     } else {
-      skipped += 1;
+      failed += 1;
     }
   }
   const outcomes = Array.isArray(bundle.outcomes) ? bundle.outcomes : [];
   let savedOutcomes = 0;
   for (const item of outcomes) {
-    if (isOutcomeRecord(item)) {
-      await putRecord('outcomes', item);
+    if (!isOutcomeRecord(item)) {
+      skipped += 1;
+    } else if (await putRecord('outcomes', item)) {
       savedOutcomes += 1;
     } else {
-      skipped += 1;
+      failed += 1;
     }
   }
   importCustomFoods(bundle.foods);
@@ -227,6 +234,7 @@ export async function importBundle(raw: unknown, replace = false): Promise<Impor
     history: savedHistory,
     menus: savedMenus,
     outcomes: savedOutcomes,
+    failed,
     skipped,
   };
 }

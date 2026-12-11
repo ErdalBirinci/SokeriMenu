@@ -66,7 +66,7 @@ interface AppContextValue {
   notify: (message: string, kind?: ToastKind) => void;
   dismissToast: (id: string) => void;
   saveToLibrary: (dish: Dish, options?: { favorite?: boolean; notes?: string; tags?: string[] }) => Promise<SavedDish | null>;
-  updateSavedDish: (id: string, patch: Partial<SavedDish>) => Promise<void>;
+  updateSavedDish: (id: string, patch: Partial<SavedDish>) => Promise<boolean>;
   deleteSavedDish: (id: string) => Promise<void>;
   toggleFavorite: (id: string) => Promise<void>;
   recordHistory: (dish: Dish) => Promise<void>;
@@ -174,13 +174,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const updateSavedDish = useCallback(
-    async (id: string, patch: Partial<SavedDish>) => {
+    async (id: string, patch: Partial<SavedDish>): Promise<boolean> => {
       const existing = savedDishes.find((entry) => entry.id === id);
-      if (!existing) return;
-      await saveDish({ ...existing, ...patch, id: existing.id });
+      if (!existing) return false;
+      const ok = await saveDish({ ...existing, ...patch, id: existing.id });
+      if (!ok) {
+        notify(t('error.storage'), 'error');
+        return false;
+      }
       await refresh();
+      return true;
     },
-    [refresh, savedDishes],
+    [notify, refresh, savedDishes, t],
   );
 
   const deleteSavedDish = useCallback(

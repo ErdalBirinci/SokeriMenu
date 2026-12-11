@@ -78,14 +78,17 @@ export function Favorites() {
       const data: unknown = JSON.parse(text);
       const result = await importBundle(data);
       await refresh();
+      const counts = {
+        dishes: result.dishes,
+        history: result.history,
+        menus: result.menus,
+        outcomes: result.outcomes,
+      };
       notify(
-        t('library.imported', {
-          dishes: result.dishes,
-          history: result.history,
-          menus: result.menus,
-          outcomes: result.outcomes,
-        }),
-        'success',
+        result.failed > 0
+          ? t('library.importPartial', { ...counts, failed: result.failed })
+          : t('library.imported', counts),
+        result.failed > 0 ? 'error' : 'success',
       );
     } catch {
       notify(t('library.importError'), 'error');
@@ -233,15 +236,17 @@ export function Favorites() {
                       variant="primary"
                       size="sm"
                       onClick={() => {
-                        void updateSavedDish(entry.id, {
-                          userNotes: notes,
-                          tags: tags
-                            .split(',')
-                            .map((tag) => tag.trim())
-                            .filter(Boolean),
-                        });
-                        notify(t('results.saved'), 'success');
-                        setExpanded(null);
+                        void (async () => {
+                          const ok = await updateSavedDish(entry.id, {
+                            userNotes: notes,
+                            tags: tags
+                              .split(',')
+                              .map((tag) => tag.trim())
+                              .filter(Boolean),
+                          });
+                          if (ok) notify(t('results.saved'), 'success');
+                          setExpanded(null);
+                        })();
                       }}
                     >
                       {t('common.save')}

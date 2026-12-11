@@ -297,6 +297,7 @@ export const en = {
   'library.exportCsv': 'Export CSV',
   'library.import': 'Import backup',
   'library.imported': 'Imported {dishes} dishes, {history} history entries, {menus} saved menus and {outcomes} outcome notes.',
+  'library.importPartial': '{failed} records could not be saved. Saved {dishes} dishes, {history} history entries, {menus} saved menus and {outcomes} outcome notes.',
   'library.importError': 'The backup could not be imported.',
   'library.tags': 'Tags',
   'library.notes': 'Your notes',
