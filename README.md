@@ -181,7 +181,7 @@ The app never calculates or suggests insulin doses, ratios, correction doses, bo
 
 ## Known limitations
 
-- Reference values are approximate averages for typical foods, not restaurant-specific analysis.
+- Reference values are approximate averages for typical foods, including common Turkish dishes, not restaurant-specific analysis.
 - OCR accuracy depends on photo quality, lighting and menu layout. Every extracted dish can be edited.
 - Turkish OCR reads the menu text. Food values still come from the English reference table, so a Turkish dish the table does not know stays marked as missing information.
 - Menu OCR needs the local text-recognition files. The app ships them and Settings can prepare them for offline use. Without them, OCR is unavailable, but manual entry works.

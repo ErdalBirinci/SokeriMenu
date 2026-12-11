@@ -1,4 +1,5 @@
 import type { Per100g } from '../types';
+import { TURKISH_DISH_REFERENCE } from './turkishDishes';
 
 type IngredientCategory =
   | 'grain'
@@ -167,7 +168,7 @@ export const INGREDIENT_REFERENCE: IngredientReference[] = [
   {
     id: 'couscous',
     name: 'Cooked couscous',
-    aliases: ['couscous', 'bulgur'],
+    aliases: ['couscous'],
     category: 'grain',
     per100g: p(23, 1.4, 3.8, 0.2, 112),
     typicalPortionGrams: 150,
@@ -984,6 +985,7 @@ export const INGREDIENT_REFERENCE: IngredientReference[] = [
     hiddenCarbNotes: 'About 25 g of carbohydrate in a 250 ml glass.',
     commonAllergen: 'Milk',
   },
+  ...TURKISH_DISH_REFERENCE,
 ];
 
 const byId = new Map(INGREDIENT_REFERENCE.map((item) => [item.id, item]));
@@ -994,6 +996,13 @@ export function getReference(id: string): IngredientReference | undefined {
 
 function normalise(value: string): string {
   return value
+    // Fold Turkish letters so "İskender", "iskender" and "ı" read the same.
+    .replace(/[İIı]/g, 'i')
+    .replace(/[Şş]/g, 's')
+    .replace(/[Ğğ]/g, 'g')
+    .replace(/[Çç]/g, 'c')
+    .replace(/[Öö]/g, 'o')
+    .replace(/[Üü]/g, 'u')
     .toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
     .replace(/\s+/g, ' ')
@@ -1006,21 +1015,40 @@ function normalise(value: string): string {
  */
 export function findReferencesInText(text: string): IngredientReference[] {
   const haystack = ` ${normalise(text)} `;
-  const hits: Array<{ index: number; reference: IngredientReference }> = [];
+  const hits: Array<{ index: number; length: number; reference: IngredientReference }> = [];
   const seen = new Set<string>();
   for (const reference of INGREDIENT_REFERENCE) {
     const names = [reference.name, ...reference.aliases].map(normalise).filter((name) => name.length >= 3);
     let best = -1;
+    let bestLength = 0;
     for (const name of names) {
       const index = haystack.indexOf(` ${name} `);
-      if (index !== -1 && (best === -1 || index < best)) best = index;
+      if (index === -1) continue;
+      if (best === -1 || index < best || (index === best && name.length > bestLength)) {
+        best = index;
+        bestLength = name.length;
+      }
     }
     if (best !== -1 && !seen.has(reference.id)) {
       seen.add(reference.id);
-      hits.push({ index: best, reference });
+      hits.push({ index: best, length: bestLength, reference });
     }
   }
-  return hits.sort((a, b) => a.index - b.index).map((hit) => hit.reference);
+  // "Bulgur pilav" contains "pilav". Keep the longer dish name instead of
+  // counting both a grain side and the dish it belongs to.
+  return hits
+    .filter(
+      (hit) =>
+        !hits.some(
+          (other) =>
+            other !== hit &&
+            other.length > hit.length &&
+            other.index <= hit.index &&
+            other.index + other.length >= hit.index + hit.length,
+        ),
+    )
+    .sort((a, b) => a.index - b.index)
+    .map((hit) => hit.reference);
 }
 
 export const QUICK_REFERENCE_IDS = [
