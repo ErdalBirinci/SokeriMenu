@@ -144,7 +144,12 @@ export function AnalysisView({ dish, onDishChange, onEdit }: Props) {
         {dish.ingredients.length === 0 ? (
           <p className="muted">{t('editor.empty')}</p>
         ) : (
-          <div className="table-scroll">
+          <div
+            className="table-scroll"
+            role="region"
+            tabIndex={0}
+            aria-label={t('results.tableLabel')}
+          >
             <table className="ingredient-table">
               <thead>
                 <tr>

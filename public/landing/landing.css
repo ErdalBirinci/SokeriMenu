@@ -470,7 +470,7 @@ svg {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(244, 239, 227, 0.45);
+  color: rgba(244, 239, 227, 0.66);
 }
 
 .primary-nav {
@@ -2602,7 +2602,7 @@ details[open] .faq-icon::before {
 .foot-brand > p {
   max-width: 28ch;
   margin-top: 19px;
-  color: rgba(244, 239, 227, 0.44);
+  color: rgba(244, 239, 227, 0.66);
   font-family: var(--serif);
   font-size: 1.02rem;
   line-height: 1.35;
@@ -2612,7 +2612,7 @@ details[open] .faq-icon::before {
   align-items: center;
   gap: 7px;
   margin-top: 15px;
-  color: rgba(244, 239, 227, 0.3);
+  color: rgba(244, 239, 227, 0.62);
   font-size: 0.56rem;
   font-weight: 650;
 }
@@ -2633,7 +2633,7 @@ details[open] .faq-icon::before {
 }
 .foot-nav span {
   margin-bottom: 5px;
-  color: rgba(244, 239, 227, 0.3);
+  color: rgba(244, 239, 227, 0.62);
   font-size: 0.52rem;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -2654,7 +2654,7 @@ details[open] .faq-icon::before {
 }
 .foot-disclaimer > p:first-child {
   max-width: 96ch;
-  color: rgba(244, 239, 227, 0.33);
+  color: rgba(244, 239, 227, 0.62);
   font-size: 0.62rem;
   line-height: 1.65;
 }
@@ -2663,7 +2663,7 @@ details[open] .faq-icon::before {
   flex-wrap: wrap;
   gap: 8px 24px;
   margin-top: 18px;
-  color: rgba(244, 239, 227, 0.26);
+  color: rgba(244, 239, 227, 0.6);
   font-size: 0.56rem;
 }
 

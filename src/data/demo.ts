@@ -151,5 +151,7 @@ export function createDemoDishes(): Dish[] {
     notes: 'Demonstration data — a menu dish before the user adds weights.',
   });
 
-  return [burger, chickenPasta, teriyaki];
+  // Saved in this order: the fully weighed burger is written last, so the
+  // library (newest first) opens on a dish with numbers instead of dashes.
+  return [teriyaki, chickenPasta, burger];
 }

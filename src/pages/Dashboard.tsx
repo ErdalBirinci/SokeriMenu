@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Dish } from '../types';
 import { useApp } from '../context/AppContext';
@@ -11,6 +12,7 @@ import { getReference, QUICK_REFERENCE_IDS } from '../data/ingredients';
 
 export function Dashboard() {
   const { t, history, savedDishes, settings, locale, saveToLibrary, setCurrentDish, notify } = useApp();
+  const [demoLoaded, setDemoLoaded] = useState(false);
 
   const favorites = savedDishes.filter((entry) => entry.favorite).slice(0, 3);
   const recent = history.slice(0, 4);
@@ -37,8 +39,10 @@ export function Dashboard() {
       const saved = await saveToLibrary(dish);
       loaded.push(saved?.dish ?? dish);
     }
-    setCurrentDish(loaded[1] ?? loaded[0] ?? null);
-    notify(t('dashboard.demoLoad'), 'success');
+    const burger = loaded.find((dish) => dish.name === 'Homemade burger') ?? loaded.at(-1) ?? null;
+    setCurrentDish(burger);
+    notify(t('dashboard.demoLoaded'), 'success');
+    setDemoLoaded(true);
   };
 
   return (
@@ -219,6 +223,14 @@ export function Dashboard() {
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => void loadDemo()}>
               {t('dashboard.demoLoad')}
             </button>
+            {demoLoaded ? (
+              <p className="demo-loaded" role="status">
+                {t('dashboard.demoLoaded')}{' '}
+                <Link to="/library">{t('nav.library')}</Link>
+                {' · '}
+                <Link to="/compare">{t('nav.compare')}</Link>
+              </p>
+            ) : null}
           </div>
         </section>
       </div>

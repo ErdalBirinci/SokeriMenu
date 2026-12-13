@@ -123,6 +123,7 @@ export function Favorites() {
             ref={fileRef}
             type="file"
             accept="application/json"
+            aria-label={t('library.import')}
             className="visually-hidden"
             onChange={(event) => {
               const file = event.target.files?.[0];
