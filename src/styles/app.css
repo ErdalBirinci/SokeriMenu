@@ -10,7 +10,7 @@
   --surface-2: #f1eee5;
   --ink: #1d211e;
   --ink-2: #4c534d;
-  --ink-3: #767d76;
+  --ink-3: #5d635d;
   --line: #e0dcd0;
   --line-strong: #c9c4b5;
   --green: #2c6a4c;
@@ -1198,6 +1198,13 @@ textarea {
 .table-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  /* Keep the sticky result bar from hiding the rows a keyboard user tabs to. */
+  scroll-margin-bottom: 120px;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
 }
 
 .ingredient-table {
@@ -1815,6 +1822,17 @@ textarea {
   flex-direction: column;
   gap: 8px;
   max-width: min(360px, calc(100vw - 36px));
+}
+
+/* A toast must not cover the sticky save/compare bar. */
+.app-shell:has(.result-actions--sticky) .toast-region {
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 720px) {
+  .app-shell:has(.result-actions--sticky) .toast-region {
+    bottom: calc(var(--bottom-nav-h) + 86px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .toast {
@@ -2965,6 +2983,11 @@ textarea {
   .result-actions--sticky {
     padding-inline: 20px;
   }
+
+  /* One row on a phone: save and compare. Export lives in the library. */
+  .result-actions--sticky .btn-ghost {
+    display: none;
+  }
 }
 
 @media print {
@@ -3270,4 +3293,16 @@ textarea {
   text-align: center;
   font-weight: 620;
   font-variant-numeric: tabular-nums;
+}
+
+.demo-loaded {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+
+.demo-loaded a {
+  color: var(--green-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

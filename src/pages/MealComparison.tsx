@@ -139,7 +139,7 @@ export function MealComparison() {
           <Link to="/compare">{t('compare.sharedOpen')}</Link>
         </div>
         <section className="panel compare-panel">
-          <div className="table-scroll">
+          <div className="table-scroll" role="region" tabIndex={0} aria-label={t('compare.tableLabel')}>
             <table className="compare-table">
               <thead>
                 <tr>
@@ -240,7 +240,7 @@ export function MealComparison() {
         </div>
       ) : (
         <section className="panel compare-panel">
-          <div className="table-scroll">
+          <div className="table-scroll" role="region" tabIndex={0} aria-label={t('compare.tableLabel')}>
             <table className="compare-table">
               <thead>
                 <tr>

@@ -32,7 +32,7 @@ const BOTTOM_ITEMS = [
   { to: '/scan', key: 'nav.scan' as const, icon: 'scan' },
   { to: '/photo', key: 'nav.photo' as const, icon: 'photo' },
   { to: '/manual', key: 'nav.manual' as const, icon: 'manual' },
-  { to: '/meal', key: 'nav.meal' as const, icon: 'meal' },
+  { to: '/compare', key: 'nav.compare' as const, icon: 'compare' },
 ];
 
 function BottomIcon({ name }: { name: string }) {
@@ -58,6 +58,15 @@ function BottomIcon({ name }: { name: string }) {
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
         <path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Z" strokeLinejoin="round" />
         <path d="M13.5 6.5l4 4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (name === 'compare') {
+    return (
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <rect x="4" y="5" width="7" height="14" rx="1.6" />
+        <rect x="13" y="9" width="7" height="10" rx="1.6" />
+        <path d="M6.5 15.5v1M15.5 12.5v4" strokeLinecap="round" />
       </svg>
     );
   }
